@@ -31,6 +31,7 @@ export default function AnimalPage() {
   const [likes, setLikes] = useState(0);
   const [liked, setLiked] = useState(false);
   const [burst, setBurst] = useState(0);
+  const [place, setPlace] = useState(null);
   const lastTap = useRef(0);
   const gal = useRef(null);
 
@@ -199,22 +200,14 @@ export default function AnimalPage() {
           )}
 
           <div className="block meet">
-            <h2>Meet {a.name} at PetSmart</h2>
-            <p className="desc">{MEET_HOURS}. Message {fosterName} to check {a.name} will be there.</p>
-            <div className="locs">
+            <h2>Meet {a.name}</h2>
+            <div className="meet-row">
+              <img src="/img/petsmart.png" alt="PetSmart" className="pslogo" />
               {LOCATIONS.map((l) => (
-                <div key={l.name} className="loc">
-                  <div className="loc-top">
-                    <b>{l.name}</b>
-                    <span className="when">{l.day}</span>
-                  </div>
-                  <div className="maps">
-                    <a href={l.google} target="_blank" rel="noreferrer" aria-label={`Directions to ${l.name} PetSmart in Google Maps`}>{NAV} Google</a>
-                    <a href={l.apple} target="_blank" rel="noreferrer" aria-label={`Directions to ${l.name} PetSmart in Apple Maps`}>{NAV} Apple</a>
-                  </div>
-                </div>
+                <button key={l.name} className="locbtn" onClick={() => setPlace(l)}>{NAV}{l.name}</button>
               ))}
             </div>
+            <p className="hint" style={{ marginTop: 10 }}>Weekends, {MEET_HOURS}. Message {fosterName} to check {a.name} will be there.</p>
           </div>
 
           <div className="fcard">
@@ -252,6 +245,16 @@ export default function AnimalPage() {
         </div>
         <MessageBtn />
       </div>
+
+      {place && (
+        <Sheet title={`${place.name} PetSmart`} onClose={() => setPlace(null)}>
+          <p style={{ fontSize: 15, lineHeight: 1.5, marginTop: 12 }}>{place.address}<br /><span style={{ color: "var(--soft)" }}>{place.when}, {MEET_HOURS}</span></p>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 8 }}>
+            <a className="btn block" href={place.google} target="_blank" rel="noreferrer">Open in Google Maps</a>
+            <a className="btn block ghost" href={place.apple} target="_blank" rel="noreferrer">Open in Apple Maps</a>
+          </div>
+        </Sheet>
+      )}
 
       {contact && (
         <Sheet title={`Message ${fosterName}`} onClose={() => setContact(null)}>

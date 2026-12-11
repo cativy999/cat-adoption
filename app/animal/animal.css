@@ -58,13 +58,10 @@
 }
 .a-id:active { transform: scale(.96); }
 .a-id span { white-space: nowrap; }
-.locs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-.loc { aspect-ratio: 1 / 1; max-height: 170px; display: flex; flex-direction: column; justify-content: space-between; padding: 14px; border-radius: 12px; border: 1px solid var(--line2); }
-.loc-top b { display: block; font-size: 18px; font-weight: 700; }
-.loc .when { display: block; font-size: 14px; color: var(--soft); margin-top: 2px; }
-.loc .maps { display: flex; gap: 6px; flex-wrap: wrap; }
-.loc .maps a { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px; border-radius: 50px; border: 1px solid #000; font-size: 12px; font-weight: 600; }
-.loc .maps a:first-child { background: #000; color: #fff; }
+.meet-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.pslogo { height: 26px; width: auto; margin-right: 4px; }
+.locbtn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 50px; border: 1px solid var(--line2); font-size: 14px; font-weight: 600; }
+.locbtn:hover { border-color: #000; }
 .photo-actions { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 8px; }
 .pa { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 50px; background: rgba(255,255,255,.94); box-shadow: var(--shadow); font-size: 14px; font-weight: 600; color: #000; }
 .pa:active { transform: scale(.94); }
