@@ -94,7 +94,7 @@ export default function Home() {
     <main>
       <Header />
       <div className="home-top">
-        <h1>Pick a photo to meet<br />who&apos;s looking for a home</h1>
+        <h1>Meet this weekend&apos;s crew</h1>
         <div className="meetline">
           <img src="/img/petsmart.png" alt="PetSmart" />
           <span>Meet them at <b>Hawthorne</b> &amp; <b>Redondo</b></span>
