@@ -14,8 +14,13 @@ Adoptable kittens, cats and dogs from our volunteer foster homes. Mobile-first w
 2. Paste everything from [`supabase/schema.sql`](supabase/schema.sql) and press **Run**.
 3. **Authentication → URL Configuration**: set **Site URL** to your Vercel address (for example `https://cat-adoption.vercel.app`) and add the same address under **Redirect URLs**.
 
+### Google login
+1. Google Cloud Console → APIs & Services → Credentials → Create OAuth client ID (Web application).
+2. Authorized redirect URI: `https://hrovdsymdsymhjqjwqzg.supabase.co/auth/v1/callback`
+3. Supabase → Authentication → Sign In / Providers → Google: turn on, paste the Client ID and Client Secret, Save.
+
 ### 2. Make yourself the admin
-Create an account on the website first, then run this in the SQL Editor (use your own email):
+Log in on the website first (Google or email link), then run this in the SQL Editor (use your own email):
 
 ```sql
 update public.profiles set is_admin = true, is_foster = true
@@ -39,7 +44,7 @@ Then open http://localhost:3000.
 | `/` | Home: photo deck (Kittens, Adult cats, Dogs) and pet ID search |
 | `/list/kittens` · `/list/adult-cats` · `/list/dogs` | List with quick chips and filters |
 | `/animal/K7Q2` | Animal page: photos, facts, foster, comments, message |
-| `/login` | Log in, create account, reset password |
+| `/login` | Continue with Google, or get an email login link (no password) |
 | `/profile` | Profile, my animals, foster request, admin approvals |
 | `/add` · `/add?edit=K7Q2` | Add or edit an animal (fosters only) |
 
