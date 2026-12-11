@@ -6,8 +6,8 @@ Adoptable kittens, cats and dogs from our volunteer foster homes. Mobile-first w
 
 - **Anyone** can browse animals and look one up by pet ID (like `K7Q2`).
 - **Logged-in people** can comment and message a foster.
-- **Fosters** (approved by an admin) can add, edit and delete their own animals and upload photos.
-- **Admins** approve fosters from their profile page.
+- **Fosters** (anyone who taps “I’m a foster” on their profile) can add, edit and delete their own animals and upload photos.
+- **Admins** can remove a foster from their profile page.
 
 ## One-time setup
 

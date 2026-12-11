@@ -64,9 +64,11 @@ export default function Profile() {
     refresh();
   }
 
-  async function askFoster(v) {
-    await supabase.from("profiles").update({ wants_foster: v }).eq("id", user.id);
-    refresh();
+  async function setFoster(v) {
+    setErr("");
+    const { error } = await supabase.from("profiles").update({ is_foster: v }).eq("id", user.id);
+    if (error) return setErr(error.message);
+    await refresh();
   }
 
   async function logout() {
@@ -132,17 +134,8 @@ export default function Profile() {
 
         {!foster && (
           <div className="notice" style={{ margin: "28px 0 0" }}>
-            {profile.wants_foster ? (
-              <>
-                <b>Foster request sent.</b> An admin will approve you soon. Then you can add animals.
-                <div style={{ marginTop: 10 }}><button className="link" onClick={() => askFoster(false)}>Cancel request</button></div>
-              </>
-            ) : (
-              <>
-                <b>Are you one of our fosters?</b> Ask to be added so you can post your animals.
-                <div style={{ marginTop: 12 }}><button className="btn" onClick={() => askFoster(true)}>I&apos;m a foster</button></div>
-              </>
-            )}
+            <b>Are you one of our fosters?</b> Turn this on to post your animals.
+            <div style={{ marginTop: 12 }}><button className="btn" onClick={() => setFoster(true)} disabled={saving}>I&apos;m a foster</button></div>
           </div>
         )}
 
@@ -186,31 +179,18 @@ export default function Profile() {
 
 function AdminFosters({ me }) {
   const [people, setPeople] = useState([]);
-  const load = () =>
-    supabase.from("profiles").select("*").or("wants_foster.eq.true,is_foster.eq.true").order("created_at").then(({ data }) => setPeople(data || []));
+  const load = () => supabase.from("profiles").select("*").eq("is_foster", true).neq("id", me).order("created_at").then(({ data }) => setPeople(data || []));
   useEffect(() => { load(); }, []);
-  const set = async (id, v) => { await supabase.from("profiles").update({ is_foster: v, wants_foster: v }).eq("id", id); load(); };
-  const waiting = people.filter((p) => !p.is_foster);
-  const fosters = people.filter((p) => p.is_foster && p.id !== me);
+  const remove = async (id) => { await supabase.from("profiles").update({ is_foster: false }).eq("id", id); load(); };
   return (
     <div style={{ marginTop: 36 }}>
       <h2 style={{ fontSize: 20, fontWeight: 700 }}>Fosters <span style={{ fontSize: 13, color: "var(--soft)", fontWeight: 500 }}>Admin</span></h2>
-      {waiting.length === 0 && fosters.length === 0 && <div className="hint">No foster requests yet. When someone taps “I’m a foster”, they show up here.</div>}
-      {[...waiting, ...fosters].map((p) => (
+      {people.length === 0 && <div className="hint">No other fosters yet.</div>}
+      {people.map((p) => (
         <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 0", borderBottom: "1px solid var(--line)" }}>
           <Avatar src={p.photo_url} name={p.name} size={40} />
-          <div style={{ flex: 1 }}>
-            <div style={{ fontWeight: 600 }}>{p.name || "No name"}</div>
-            <div style={{ fontSize: 13, color: "var(--soft)" }}>{p.is_foster ? "Foster" : "Wants to foster"}</div>
-          </div>
-          {p.is_foster ? (
-            <button className="btn ghost" style={{ height: 36 }} onClick={() => set(p.id, false)}>Remove</button>
-          ) : (
-            <>
-              <button className="link" style={{ fontSize: 14 }} onClick={() => set(p.id, false)}>Decline</button>
-              <button className="btn" style={{ height: 36 }} onClick={() => set(p.id, true)}>Approve</button>
-            </>
-          )}
+          <div style={{ flex: 1, fontWeight: 600 }}>{p.name || "No name"}</div>
+          <button className="btn ghost" style={{ height: 36 }} onClick={() => remove(p.id)}>Remove</button>
         </div>
       ))}
     </div>

@@ -77,7 +77,7 @@ export default function AddAnimal() {
         <Header back="/" />
         <div className="narrow" style={{ paddingTop: 40, textAlign: "center" }}>
           <h1 style={{ fontSize: 24 }}>Only fosters can add animals</h1>
-          <p style={{ color: "var(--soft)", lineHeight: 1.5 }}>Ask to become a foster from your profile. An admin will approve you.</p>
+          <p style={{ color: "var(--soft)", lineHeight: 1.5 }}>Go to your profile and tap “I’m a foster”. Then come back here.</p>
           <Link className="btn" href="/profile" style={{ marginTop: 12 }}>Go to my profile</Link>
         </div>
       </main>
