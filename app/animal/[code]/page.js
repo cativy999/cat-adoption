@@ -5,9 +5,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
 import { Avatar, Icon, Sheet, StatusChip, Trait } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
-import { ageText, categoryOf, sexText, timeAgo, ynText, LOCATIONS, SWATCH } from "@/lib/pets";
+import { ageText, categoryOf, sexText, timeAgo, ynText, LOCATIONS, MEET_HOURS, SWATCH } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
 import "../animal.css";
+
+const NAV = (
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3 3 7.5z" /></svg>
+);
+const HEART = (filled, size = 22) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? "#e0245e" : "none"} stroke={filled ? "#e0245e" : "currentColor"} strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 20.5s-7.6-4.7-9.4-9.4C1.2 7.5 3.4 4 7 4c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.6 0 5.8 3.5 4.4 7.1-1.8 4.7-9.4 9.4-9.4 9.4z" />
+  </svg>
+);
 
 export default function AnimalPage() {
   const { code } = useParams();
@@ -19,6 +28,10 @@ export default function AnimalPage() {
   const [contact, setContact] = useState(null);
   const [shared, setShared] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [likes, setLikes] = useState(0);
+  const [liked, setLiked] = useState(false);
+  const [burst, setBurst] = useState(0);
+  const lastTap = useRef(0);
   const gal = useRef(null);
 
   useEffect(() => {
@@ -41,6 +54,14 @@ export default function AnimalPage() {
     setComments(data || []);
   }, [a]);
   useEffect(() => { loadComments(); }, [loadComments]);
+
+  useEffect(() => {
+    if (!a) return;
+    supabase.from("likes").select("user_id", { count: "exact" }).eq("animal_id", a.id).then(({ data, count }) => {
+      setLikes(count ?? data?.length ?? 0);
+      setLiked(Boolean(user && data?.some((r) => r.user_id === user.id)));
+    });
+  }, [a, user]);
 
   if (a === undefined) return <main><Header back="/" /><div className="empty">Loading…</div></main>;
   if (a === null)
@@ -69,6 +90,28 @@ export default function AnimalPage() {
     } catch {}
   }
 
+  async function toggleLike(force) {
+    if (!user) { window.location.href = loginHref; return; }
+    const next = force === true ? true : !liked;
+    if (next === liked) return;
+    setLiked(next);
+    setLikes((n) => n + (next ? 1 : -1));
+    const q = next
+      ? supabase.from("likes").insert({ animal_id: a.id, user_id: user.id })
+      : supabase.from("likes").delete().eq("animal_id", a.id).eq("user_id", user.id);
+    const { error } = await q;
+    if (error) { setLiked(!next); setLikes((n) => n + (next ? -1 : 1)); }
+  }
+
+  function onPhotoTap() {
+    const now = Date.now();
+    if (now - lastTap.current < 320) {
+      setBurst((b) => b + 1);
+      toggleLike(true);
+      lastTap.current = 0;
+    } else lastTap.current = now;
+  }
+
   const facts = [
     ["Sex", sexText(a.sex)],
     ["Age", ageText(a)],
@@ -90,12 +133,21 @@ export default function AnimalPage() {
       <Header back={`/list/${categoryOf(a).slug}`} backOnly />
       <div className="a-layout">
         <section className="a-media">
-          <div className="gal" ref={gal} onScroll={(e) => setPhoto(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
+          <div className="gal-wrap">
+          <div className="gal" ref={gal} onClick={onPhotoTap} onScroll={(e) => setPhoto(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
             {photos.map((p, i) => (
               <div className="slide" key={i}>{p ? <img src={p} alt={`${a.name} photo ${i + 1}`} /> : null}</div>
             ))}
           </div>
           {photos.length > 1 && <div className="counter">{photo + 1} / {photos.length}</div>}
+          {burst > 0 && <div className="burst" key={burst} aria-hidden="true">{HEART(true, 96)}</div>}
+          <div className="photo-actions">
+            <button className={"pa" + (liked ? " on" : "")} onClick={() => toggleLike()} aria-pressed={liked} aria-label={liked ? "Remove heart" : "Give a heart"}>
+              {HEART(liked)}{likes > 0 && <span>{likes}</span>}
+            </button>
+            <button className="pa" onClick={share} aria-label={`Share ${a.name}`}>{Icon.share(20)}<span>{shared ? "Copied" : "Share"}</span></button>
+          </div>
+          </div>
           {photos.length > 1 && (
             <div className="thumbs">
               {photos.map((p, i) => (
@@ -147,23 +199,19 @@ export default function AnimalPage() {
           )}
 
           <div className="block meet">
-            <h2>Meet {a.name}</h2>
-            <p className="desc">We bring our animals to PetSmart on weekends. Message {fosterName} to check if {a.name} will be there.</p>
+            <h2>Meet {a.name} at PetSmart</h2>
+            <p className="desc">{MEET_HOURS}. Message {fosterName} to check {a.name} will be there.</p>
             <div className="locs">
               {LOCATIONS.map((l) => (
                 <div key={l.name} className="loc">
-                  <span className="pin" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-6.5-6.1-6.5-11A6.5 6.5 0 0 1 18.5 10c0 4.9-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></svg>
-                  </span>
-                  <span style={{ flex: 1, minWidth: 0 }}>
+                  <div className="loc-top">
                     <b>{l.name}</b>
-                    <span className="when">{l.when}</span>
-                    <span className="addr">{l.address}</span>
-                    <span className="maps">
-                      <a href={l.google} target="_blank" rel="noreferrer">Google Maps</a>
-                      <a href={l.apple} target="_blank" rel="noreferrer">Apple Maps</a>
-                    </span>
-                  </span>
+                    <span className="when">{l.day}</span>
+                  </div>
+                  <div className="maps">
+                    <a href={l.google} target="_blank" rel="noreferrer" aria-label={`Directions to ${l.name} PetSmart in Google Maps`}>{NAV} Google</a>
+                    <a href={l.apple} target="_blank" rel="noreferrer" aria-label={`Directions to ${l.name} PetSmart in Apple Maps`}>{NAV} Apple</a>
+                  </div>
                 </div>
               ))}
             </div>

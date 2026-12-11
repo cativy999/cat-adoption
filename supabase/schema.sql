@@ -130,6 +130,21 @@ create table if not exists public.comments (
   created_at timestamptz not null default now()
 );
 
+-- ───────────── Hearts (likes) ─────────────
+create table if not exists public.likes (
+  animal_id uuid not null references public.animals(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  created_at timestamptz not null default now(),
+  primary key (animal_id, user_id)
+);
+alter table public.likes enable row level security;
+drop policy if exists "likes readable by all" on public.likes;
+create policy "likes readable by all" on public.likes for select using (true);
+drop policy if exists "like as yourself" on public.likes;
+create policy "like as yourself" on public.likes for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "unlike your own" on public.likes;
+create policy "unlike your own" on public.likes for delete to authenticated using (user_id = auth.uid());
+
 -- ───────────── Who can do what (Row Level Security) ─────────────
 alter table public.profiles enable row level security;
 alter table public.contacts enable row level security;
