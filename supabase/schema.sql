@@ -117,6 +117,12 @@ drop trigger if exists touch_animals on public.animals;
 create trigger touch_animals before update on public.animals
   for each row execute function public.touch_updated_at();
 
+-- Family links (added later; safe to run again)
+alter table public.animals add column if not exists mom_id uuid references public.animals(id) on delete set null;
+alter table public.animals add column if not exists litter_id uuid;
+create index if not exists animals_litter on public.animals(litter_id);
+create index if not exists animals_mom on public.animals(mom_id);
+
 -- Personality chips (added later; safe to run again)
 alter table public.animals add column if not exists personality text[] not null default '{}';
 

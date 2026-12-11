@@ -12,7 +12,7 @@ import "./add.css";
 const MAX_PHOTOS = 6;
 const blank = {
   species: "cat", name: "", sex: "female", ageMode: "approx", ageNum: 8, ageUnit: "weeks", birthday: "",
-  breed: "", color: "", good_with: [], spayed: "yes", vaccinated: "yes", personality: [], description: "", status: "available", photos: [],
+  breed: "", color: "", good_with: [], spayed: "yes", vaccinated: "yes", personality: [], mom_id: null, description: "", status: "available", photos: [],
 };
 
 function birthdayFrom(f) {
@@ -38,7 +38,10 @@ export default function AddAnimal() {
   const [fErr, setFErr] = useState("");
   const [f, setF] = useState(blank);
   const [editing, setEditing] = useState(null); // existing row
-  const [sheet, setSheet] = useState(null); // 'breed' | 'color'
+  const [sheet, setSheet] = useState(null); // 'breed' | 'color' | 'mom' | 'siblings'
+  const [mine, setMine] = useState([]);
+  const [siblings, setSiblings] = useState([]);
+  const [prevSiblings, setPrevSiblings] = useState([]);
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [upBusy, setUpBusy] = useState(0);
@@ -70,6 +73,18 @@ export default function AddAnimal() {
       });
     });
   }, []);
+
+  useEffect(() => {
+    if (!supabase || !user) return;
+    supabase.from("animals").select("id,code,name,species,photos,litter_id,mom_id,sex").eq("foster_id", user.id).order("created_at", { ascending: false }).then(({ data }) => setMine(data || []));
+  }, [user]);
+
+  useEffect(() => {
+    if (!editing || !mine.length) return;
+    const sib = mine.filter((m) => m.id !== editing.id && editing.litter_id && m.litter_id === editing.litter_id).map((m) => m.id);
+    setSiblings(sib);
+    setPrevSiblings(sib);
+  }, [editing, mine]);
 
   if (loading || !profile) return <main><Header back="/" /><div className="empty">Loading…</div></main>;
   if (!canAdd(profile))
@@ -119,13 +134,20 @@ export default function AddAnimal() {
       species: f.species, name: f.name.trim(), sex: f.sex, birthday: birthdayFrom(f), birthday_approx: f.ageMode === "approx",
       breed: f.breed || null, color: f.color || null, good_with: f.good_with, spayed: f.spayed, vaccinated: f.vaccinated,
       description: f.description.trim() || null, personality: f.personality, status: f.status, photos: f.photos,
+      mom_id: f.mom_id || null,
     };
+    const sibRows = mine.filter((m) => siblings.includes(m.id));
+    const litter = siblings.length ? editing?.litter_id || sibRows.find((m) => m.litter_id)?.litter_id || crypto.randomUUID() : null;
+    row.litter_id = litter;
     const q = editing
       ? supabase.from("animals").update(row).eq("id", editing.id).select().single()
       : supabase.from("animals").insert({ ...row, foster_id: user.id }).select().single();
     const { data, error } = await q;
     setBusy(false);
     if (error) return setErr(error.message);
+    if (litter && siblings.length) await supabase.from("animals").update({ litter_id: litter }).in("id", siblings);
+    const dropped = prevSiblings.filter((id) => !siblings.includes(id));
+    if (dropped.length) await supabase.from("animals").update({ litter_id: null }).in("id", dropped);
     setDone(data);
     window.scrollTo(0, 0);
   }
@@ -274,6 +296,26 @@ export default function AddAnimal() {
           </div>
         </div>
 
+        <div className="field">
+          <span className="lbl">Family <span className="opt">Optional</span></span>
+          {(() => {
+            const others = mine.filter((m) => m.id !== editing?.id);
+            const mom = mine.find((m) => m.id === f.mom_id);
+            const sibs = mine.filter((m) => siblings.includes(m.id));
+            if (!others.length) return <div className="hint" style={{ marginTop: 0 }}>Once you add more animals, you can link a mom and siblings here.</div>;
+            return (
+              <div className="fam">
+                <button type="button" className="inp pick" onClick={() => setSheet("mom")}>
+                  <span style={{ color: mom ? "inherit" : "var(--soft)" }}>{mom ? `Mom: ${mom.name}` : "Choose mom"}</span>{Icon.chevron()}
+                </button>
+                <button type="button" className="inp pick" onClick={() => setSheet("siblings")}>
+                  <span style={{ color: sibs.length ? "inherit" : "var(--soft)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{sibs.length ? `Siblings: ${sibs.map((x) => x.name).join(", ")}` : "Choose siblings"}</span>{Icon.chevron()}
+                </button>
+              </div>
+            );
+          })()}
+        </div>
+
         <div className="field"><span className="lbl">{isDog || f.sex === "male" ? "Neutered / spayed" : "Spayed"}</span>{yn("spayed")}</div>
         <div className="field"><span className="lbl">Vaccinated</span>{yn("vaccinated")}</div>
 
@@ -318,6 +360,33 @@ export default function AddAnimal() {
       </div>
 
       {sheet === "breed" && <BreedSheet options={breeds} value={f.breed} onPick={(v) => { set("breed", v); setSheet(null); }} onClose={() => setSheet(null)} />}
+      {(sheet === "mom" || sheet === "siblings") && (
+        <Sheet
+          title={sheet === "mom" ? "Mom" : "Siblings"}
+          onClose={() => setSheet(null)}
+          footer={sheet === "siblings" ? <button className="btn block" onClick={() => setSheet(null)}>Done{siblings.length ? ` · ${siblings.length} picked` : ""}</button> : null}
+        >
+          <div className="blist">
+            {sheet === "mom" && f.mom_id && <button type="button" onClick={() => { set("mom_id", null); setSheet(null); }}><span style={{ color: "var(--soft)" }}>No mom linked</span></button>}
+            {mine.filter((m) => m.id !== editing?.id && (sheet === "mom" ? !siblings.includes(m.id) : m.id !== f.mom_id)).map((m) => {
+              const on = sheet === "mom" ? f.mom_id === m.id : siblings.includes(m.id);
+              return (
+                <button type="button" key={m.id} onClick={() => {
+                  if (sheet === "mom") { set("mom_id", m.id); setSheet(null); }
+                  else setSiblings((s) => (on ? s.filter((x) => x !== m.id) : [...s, m.id]));
+                }}>
+                  <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                    {m.photos?.[0] ? <img src={m.photos[0]} alt="" style={{ width: 40, height: 40, borderRadius: 8, objectFit: "cover" }} /> : <span style={{ width: 40, height: 40, borderRadius: 8, border: "1px solid var(--line)" }} />}
+                    <span><b>{m.name}</b> <span style={{ color: "var(--soft)", fontSize: 13 }}>· {m.code}</span></span>
+                  </span>
+                  {on && Icon.check(18)}
+                </button>
+              );
+            })}
+          </div>
+        </Sheet>
+      )}
+
       {sheet === "color" && (
         <Sheet title="Color" onClose={() => setSheet(null)}>
           <div className="swatches">

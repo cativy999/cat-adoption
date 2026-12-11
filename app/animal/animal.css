@@ -70,3 +70,11 @@
 .burst { position: absolute; left: 50%; top: 45%; pointer-events: none; animation: burst 1s ease forwards; filter: drop-shadow(0 4px 12px rgba(0,0,0,.25)); }
 @keyframes burst { 0% { transform: translate(-50%, -50%) scale(.2); opacity: 0; } 15% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; } 30% { transform: translate(-50%, -50%) scale(.95); } 70% { transform: translate(-50%, -70%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -110%) scale(.9); opacity: 0; } }
 .gal-wrap { position: relative; }
+.famrow { margin-top: 12px; }
+.famlbl { font-size: 13px; color: var(--soft); margin-bottom: 8px; }
+.famcards { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; }
+.famcards::-webkit-scrollbar { display: none; }
+.famcard { flex: none; width: 84px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.famcard img, .famcard .ph0 { width: 84px; height: 84px; border-radius: 12px; object-fit: cover; border: 1px solid var(--line); display: block; }
+.famcard b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.famcard .soft { font-size: 11px; color: var(--soft); margin-top: -4px; }

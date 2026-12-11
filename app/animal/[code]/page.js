@@ -32,6 +32,7 @@ export default function AnimalPage() {
   const [liked, setLiked] = useState(false);
   const [burst, setBurst] = useState(0);
   const [place, setPlace] = useState(null);
+  const [family, setFamily] = useState({ mom: null, siblings: [], babies: [] });
   const lastTap = useRef(0);
   const gal = useRef(null);
 
@@ -55,6 +56,17 @@ export default function AnimalPage() {
     setComments(data || []);
   }, [a]);
   useEffect(() => { loadComments(); }, [loadComments]);
+
+  useEffect(() => {
+    if (!a) return;
+    const cols = "id,code,name,photos,status";
+    const ors = [a.litter_id && `litter_id.eq.${a.litter_id}`, a.mom_id && `mom_id.eq.${a.mom_id}`].filter(Boolean).join(",");
+    Promise.all([
+      a.mom_id ? supabase.from("animals").select(cols).eq("id", a.mom_id).maybeSingle() : { data: null },
+      ors ? supabase.from("animals").select(cols).or(ors).neq("id", a.id) : { data: [] },
+      supabase.from("animals").select(cols).eq("mom_id", a.id),
+    ]).then(([m, sib, kids]) => setFamily({ mom: m.data, siblings: (sib.data || []).filter((x) => x.id !== a.mom_id), babies: kids.data || [] }));
+  }, [a]);
 
   useEffect(() => {
     if (!a) return;
@@ -196,6 +208,26 @@ export default function AnimalPage() {
               <h2>About {a.name}</h2>
               {a.personality?.length > 0 && <div className="seg" style={{ marginTop: 10 }}>{a.personality.map((t) => <Trait key={t} t={t} />)}</div>}
               {a.description && <p className="desc">{a.description}</p>}
+            </div>
+          )}
+
+          {(family.mom || family.siblings.length > 0 || family.babies.length > 0) && (
+            <div className="block">
+              <h2>Family</h2>
+              {[["Mom", family.mom ? [family.mom] : []], ["Siblings", family.siblings], ["Babies", family.babies]].filter(([, l]) => l.length).map(([label, list]) => (
+                <div key={label} className="famrow">
+                  <div className="famlbl">{label}</div>
+                  <div className="famcards">
+                    {list.map((m) => (
+                      <Link key={m.id} href={`/animal/${m.code}`} className="famcard">
+                        {m.photos?.[0] ? <img src={m.photos[0]} alt="" /> : <span className="ph0" />}
+                        <b>{m.name}</b>
+                        {m.status === "adopted" && <span className="soft">Adopted</span>}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           )}
 
