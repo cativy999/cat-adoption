@@ -136,10 +136,41 @@ function Card({ c, n = 0, cls, onClick }) {
   return (
     <button className={"pol " + cls} onClick={onClick} aria-label={`${c.name}, ${n} looking for homes`}>
       <div className="ph"><img src={c.img} alt="" /></div>
+      <Floaters kind={c.floater} color={c.tint} />
       <div className="cap">
         <b>{c.name}</b>
         <span>{n} looking for homes</span>
       </div>
     </button>
+  );
+}
+
+const SPOTS = [
+  { x: 12, d: 0, s: 18, r: -14 },
+  { x: 30, d: 0.9, s: 13, r: 10 },
+  { x: 52, d: 0.4, s: 20, r: -6 },
+  { x: 70, d: 1.4, s: 14, r: 14 },
+  { x: 86, d: 0.7, s: 16, r: -10 },
+  { x: 42, d: 1.9, s: 12, r: 6 },
+];
+
+function Floaters({ kind, color }) {
+  return (
+    <span className="floaters" aria-hidden="true">
+      {SPOTS.map((p, i) => (
+        <span key={i} className="fl" style={{ left: `${p.x}%`, animationDelay: `${p.d}s`, "--r": `${p.r}deg` }}>
+          {kind === "sun" ? (
+            <svg width={p.s + 4} height={p.s + 4} viewBox="0 0 24 24" fill={color} stroke={color} strokeWidth="2" strokeLinecap="round">
+              <circle cx="12" cy="12" r="4.5" />
+              <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" fill="none" />
+            </svg>
+          ) : (
+            <svg width={p.s} height={p.s} viewBox="0 0 24 24" fill={color}>
+              <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" />
+            </svg>
+          )}
+        </span>
+      ))}
+    </span>
   );
 }

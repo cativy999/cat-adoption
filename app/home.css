@@ -37,6 +37,31 @@
   .fan .pol { margin: 0 -18px; scroll-snap-align: none; }
   .fan .pol:hover, .fan .pol.on { z-index: 3; filter: none; opacity: 1; }
   .fan:hover .pol.on:not(:hover) { filter: grayscale(1); opacity: .75; animation: none; transform: rotate(-3deg) scale(.92) translateY(10px); }
-  .fan .pol:hover { transform: none; animation: bob 1.6s ease-in-out infinite; }
+  .fan .pol:hover { z-index: 4; transform: none; animation: bob 2.4s ease-in-out 1.2s infinite; }
+  .fan .pol.on { animation-duration: 2.4s; }
   .idbox { margin-top: 32px; }
+}
+
+/* floating hearts / suns */
+.floaters { position: absolute; left: 13px; right: 13px; top: 0; height: 300px; pointer-events: none; overflow: visible; opacity: 0; transition: opacity .8s ease; }
+.fl { position: absolute; bottom: 8px; opacity: 0; filter: drop-shadow(0 1px 1px rgba(0,0,0,.15)); }
+.pol.on .floaters { opacity: 1; }
+.pol.on .fl { animation: floatUp 3.2s ease-in-out infinite; }
+@keyframes floatUp {
+  0% { opacity: 0; transform: translate(0, 0) rotate(var(--r)) scale(.6); }
+  15% { opacity: 1; }
+  50% { transform: translate(8px, -130px) rotate(calc(var(--r) * -1)) scale(1); }
+  85% { opacity: .9; }
+  100% { opacity: 0; transform: translate(-6px, -260px) rotate(var(--r)) scale(.9); }
+}
+
+@media (min-width: 900px) {
+  /* gentle, slow switching on desktop */
+  .fan .pol { transition: transform 1.2s cubic-bezier(.22,.61,.36,1), filter 1.2s ease, opacity 1.2s ease, box-shadow 1.2s ease; }
+  .fan .pol.on .fl, .fan .pol .fl { animation: none; }
+  .fan .pol.on .floaters { opacity: 0; }
+  .fan .pol:hover .floaters { opacity: 1; }
+  .fan .pol:hover .fl { animation: floatUp 3.2s ease-in-out infinite; }
+  .fan:not(:hover) .pol.on .floaters { opacity: 1; }
+  .fan:not(:hover) .pol.on .fl { animation: floatUp 3.2s ease-in-out infinite; }
 }
