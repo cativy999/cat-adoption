@@ -96,6 +96,10 @@ export default function Home() {
       <div className="home-top">
         <div className="kicker">New faces{updated ? ` · updated ${dateShort(updated)}` : ""}</div>
         <h1>Pick a photo to meet<br />who&apos;s looking for a home</h1>
+        <div className="meetline">
+          <img src="/img/petsmart.png" alt="PetSmart" />
+          <span>Meet them at <b>Hawthorne</b> &amp; <b>Redondo</b></span>
+        </div>
       </div>
 
       <div className="rail" ref={rail} onScroll={onScroll}>
