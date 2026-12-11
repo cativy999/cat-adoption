@@ -201,7 +201,7 @@ export default function AnimalPage() {
           <div className="a-title">
             <div>
               <h1>{a.name}</h1>
-              <div style={{ marginTop: 8 }}><StatusChip status={a.status} /></div>
+              {a.status !== "adopted" && <div style={{ marginTop: 8 }}><StatusChip status={a.status} /></div>}
             </div>
             <button className="a-id" onClick={async () => { try { await navigator.clipboard.writeText(a.code); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch {} }} aria-label={`Copy pet ID ${a.code}`}>
               <span>{copied ? "Copied!" : "ID · tap to copy"}</span>{a.code}
@@ -282,13 +282,13 @@ export default function AnimalPage() {
 
         <aside className="a-side">
           <div className="side-card">
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <Link href={`/foster/${a.foster_id}`} style={{ display: "flex", alignItems: "center", gap: 12 }}>
               <Avatar src={a.foster?.photo_url} name={fosterName} size={44} />
               <div>
                 <div style={{ fontWeight: 700 }}>{a.name} · {a.code}</div>
                 <div style={{ fontSize: 13, color: "var(--soft)" }}>Foster {fosterName}</div>
               </div>
-            </div>
+            </Link>
             <div style={{ marginTop: 16 }}><MessageBtn wide /></div>
             {!user && <div className="hint" style={{ textAlign: "center" }}>You&apos;ll log in first.</div>}
           </div>
@@ -296,11 +296,13 @@ export default function AnimalPage() {
       </div>
 
       <div className="bar a-bar">
-        <Avatar src={a.foster?.photo_url} name={fosterName} size={36} />
-        <div style={{ flex: 1, minWidth: 0, lineHeight: 1.25 }}>
-          <div style={{ fontWeight: 700, fontSize: 14 }}>{a.name} · {a.code}</div>
-          <div style={{ fontSize: 12, color: "var(--soft)" }}>Foster {fosterName}</div>
-        </div>
+        <Link href={`/foster/${a.foster_id}`} style={{ display: "flex", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }} aria-label={`See ${fosterName}'s page`}>
+          <Avatar src={a.foster?.photo_url} name={fosterName} size={36} />
+          <div style={{ flex: 1, minWidth: 0, lineHeight: 1.25 }}>
+            <div style={{ fontWeight: 700, fontSize: 14 }}>{a.name} · {a.code}</div>
+            <div style={{ fontSize: 12, color: "var(--soft)" }}>Foster {fosterName} ›</div>
+          </div>
+        </Link>
         <MessageBtn />
       </div>
 

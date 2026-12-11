@@ -123,13 +123,7 @@ export default function Profile() {
               {shown.length === 0 && <div className="empty" style={{ padding: "28px 0" }}>Nothing here yet. Tap “Add animal” to post your first one.</div>}
               {familyGroups(shown).map((g, gi) =>
                 g.length > 1 ? (
-                  <div key={gi} className="famgroup">
-                    <div className="famgroup-h">
-                      <span className="famdots" aria-hidden="true">{g.slice(0, 4).map((a) => a.photos?.[0] ? <img key={a.id} src={a.photos[0]} alt="" /> : <span key={a.id} />)}</span>
-                      Family · {g.length}
-                    </div>
-                    {g.map((a) => <Row key={a.id} a={a} mom={g.find((m) => m.id === a.mom_id)} />)}
-                  </div>
+                  <FamilyGroup key={gi} g={g} />
                 ) : (
                   <Row key={g[0].id} a={g[0]} />
                 )
@@ -197,6 +191,24 @@ function familyGroups(list) {
   const groups = new Map();
   list.forEach((a) => { const r = find(a.id); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(a); });
   return [...groups.values()].map((g) => g.sort((x, y) => (x.id === y.mom_id ? -1 : y.id === x.mom_id ? 1 : 0)));
+}
+
+function FamilyGroup({ g }) {
+  const [open, setOpen] = useState(false);
+  const names = g.map((a) => a.name).join(", ");
+  return (
+    <div className={"famgroup" + (open ? " open" : "")}>
+      <button type="button" className="famgroup-h" onClick={() => setOpen(!open)} aria-expanded={open}>
+        <span className="famdots" aria-hidden="true">{g.slice(0, 4).map((a) => (a.photos?.[0] ? <img key={a.id} src={a.photos[0]} alt="" /> : <span key={a.id} />))}</span>
+        <span style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
+          <b style={{ color: "#000" }}>Family · {g.length}</b>
+          <span className="famnames">{names}</span>
+        </span>
+        <span style={{ transform: open ? "rotate(90deg)" : "none", transition: "transform .25s ease", display: "inline-flex" }}>{Icon.chevron()}</span>
+      </button>
+      {open && g.map((a) => <Row key={a.id} a={a} mom={g.find((m) => m.id === a.mom_id)} />)}
+    </div>
+  );
 }
 
 function Row({ a, mom }) {
