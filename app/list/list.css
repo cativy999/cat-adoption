@@ -1,4 +1,4 @@
-.foster-pill { margin-top: 14px; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 50px; background: #fde8ef; color: #c82014; font-size: 14px; font-weight: 500; }
+.foster-pill { margin-top: 14px; display: flex; align-items: center; gap: 12px; padding: 18px 20px; min-height: 64px; border-radius: 50px; background: #fde8ef; color: #c82014; font-size: 14px; font-weight: 500; }
 .foster-pill b { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .foster-pill svg:last-child { margin-left: auto; }
 .chipbar { position: sticky; top: 56px; z-index: 20; background: #fff; display: flex; align-items: center; gap: 4px; margin: 10px -16px 0; padding: 8px 6px 8px 16px; }
