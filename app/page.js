@@ -79,9 +79,15 @@ export default function Home() {
     setHit(null);
     setMiss("");
     if (!code || !supabase) return;
-    const { data } = await supabase.from("animals").select("code,name,photos").eq("code", code).maybeSingle();
-    if (data) setHit(data);
-    else setMiss(code);
+    setWalking("find");
+    const started = Date.now();
+    const { data } = await supabase.from("animals").select("code").eq("code", code).maybeSingle();
+    if (data) {
+      setTimeout(() => router.push(`/animal/${data.code}`), Math.max(0, 600 - (Date.now() - started)));
+    } else {
+      setWalking(null);
+      setMiss(code);
+    }
   }
 
   return (
