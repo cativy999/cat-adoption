@@ -94,7 +94,6 @@ export default function Home() {
     <main>
       <Header />
       <div className="home-top">
-        <div className="kicker">New faces{updated ? ` · updated ${dateShort(updated)}` : ""}</div>
         <h1>Pick a photo to meet<br />who&apos;s looking for a home</h1>
         <div className="meetline">
           <img src="/img/petsmart.png" alt="PetSmart" />

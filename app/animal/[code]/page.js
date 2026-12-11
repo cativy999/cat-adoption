@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
 import { Avatar, Icon, Sheet, StatusChip, Trait } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
-import { ageText, categoryOf, sexText, timeAgo, ynText, LOCATIONS, MEET_HOURS, SWATCH } from "@/lib/pets";
+import { ageText, categoryOf, sexText, timeAgo, dateShort, ynText, LOCATIONS, MEET_HOURS, SWATCH } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
 import "../animal.css";
 
@@ -212,6 +212,7 @@ export default function AnimalPage() {
               <Avatar src={a.foster?.photo_url} name={fosterName} size={28} />
               <span>Fostered by <b style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>{fosterName}</b></span>
             </Link>
+            {a.created_at && <span style={{ color: "var(--soft)", fontSize: 13 }}>· Posted {dateShort(a.created_at)}</span>}
             {canEdit && <Link className="link" href={`/add?edit=${a.code}`} style={{ marginLeft: "auto", fontSize: 14 }}>Edit</Link>}
           </div>
 

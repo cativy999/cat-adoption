@@ -1,8 +1,8 @@
 .home-top { padding: 14px 32px 0; text-align: center; }
 .home-top .kicker { font-size: 12px; font-weight: 600; color: var(--soft); }
 .home-top h1 { margin-top: 10px; font-size: 24px; line-height: 1.25; font-weight: 600; }
-.meetline { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 10px; border-radius: 50px; border: 1px solid var(--line, #eee); font-size: 13px; color: var(--soft); white-space: nowrap; }
-.meetline img { height: 16px; width: auto; display: block; }
+.meetline { margin-top: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; color: var(--soft); }
+.meetline img { height: 18px; width: auto; display: block; }
 .meetline b { color: var(--ink, #222); font-weight: 600; }
 .rail { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 40px calc(50vw - 109px) 30px; }
 .rail::-webkit-scrollbar { display: none; }
