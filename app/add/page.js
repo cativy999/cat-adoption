@@ -3,16 +3,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import Header from "@/components/Header";
-import { Avatar, Icon, Sheet } from "@/components/ui";
+import { Avatar, Icon, Sheet, Trait } from "@/components/ui";
 import { useAuth, canAdd } from "@/lib/auth";
-import { CAT_BREEDS, CAT_COLORS, DOG_BREEDS, DOG_COLORS, STATUS, SWATCH } from "@/lib/pets";
+import { CAT_BREEDS, CAT_COLORS, DOG_BREEDS, DOG_COLORS, MAX_PERSONALITY, PERSONALITY, STATUS, SWATCH } from "@/lib/pets";
 import { supabase, uploadPhoto } from "@/lib/supabase";
 import "./add.css";
 
 const MAX_PHOTOS = 6;
 const blank = {
   species: "cat", name: "", sex: "female", ageMode: "approx", ageNum: 8, ageUnit: "weeks", birthday: "",
-  breed: "", color: "", good_with: [], spayed: "yes", vaccinated: "yes", description: "", status: "available", photos: [],
+  breed: "", color: "", good_with: [], spayed: "yes", vaccinated: "yes", personality: [], description: "", status: "available", photos: [],
 };
 
 function birthdayFrom(f) {
@@ -110,7 +110,7 @@ export default function AddAnimal() {
     const row = {
       species: f.species, name: f.name.trim(), sex: f.sex, birthday: birthdayFrom(f), birthday_approx: f.ageMode === "approx",
       breed: f.breed || null, color: f.color || null, good_with: f.good_with, spayed: f.spayed, vaccinated: f.vaccinated,
-      description: f.description.trim() || null, status: f.status, photos: f.photos,
+      description: f.description.trim() || null, personality: f.personality, status: f.status, photos: f.photos,
     };
     const q = editing
       ? supabase.from("animals").update(row).eq("id", editing.id).select().single()
@@ -268,6 +268,21 @@ export default function AddAnimal() {
 
         <div className="field"><span className="lbl">{isDog || f.sex === "male" ? "Neutered / spayed" : "Spayed"}</span>{yn("spayed")}</div>
         <div className="field"><span className="lbl">Vaccinated</span>{yn("vaccinated")}</div>
+
+        <div className="field">
+          <span className="lbl">Personality <span className="opt">Pick up to {MAX_PERSONALITY}</span></span>
+          <div className="seg">
+            {PERSONALITY.map((t) => {
+              const on = f.personality.includes(t);
+              const full = !on && f.personality.length >= MAX_PERSONALITY;
+              return (
+                <span key={t} style={full ? { opacity: 0.4 } : null}>
+                  <Trait t={t} on={on} onClick={() => !full && set("personality", on ? f.personality.filter((x) => x !== t) : [...f.personality, t])} />
+                </span>
+              );
+            })}
+          </div>
+        </div>
 
         <label className="field">
           <span className="lbl">About {f.name.trim() || (isDog ? "this dog" : "this cat")}</span>

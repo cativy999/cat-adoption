@@ -37,6 +37,12 @@ export default function Header({ back, line = false, title }) {
             <Link href="/list/dogs">Dogs</Link>
             {user ? null : <Link href="/login">Log in</Link>}
           </nav>
+          {canAdd(profile) && (
+            <>
+              <Link href="/add" className="btn add-animal add-pill"><span className="ic">{Icon.cat(18)}{Icon.dog(18)}</span>+ Add an animal</Link>
+              <Link href="/add" className="icon add-round" aria-label="Add an animal" style={{ background: "#000", color: "#fff", width: 36, height: 36 }}>{Icon.plus(20)}</Link>
+            </>
+          )}
           {user && (
             <Link href="/profile" aria-label="My profile" style={{ display: "flex" }}>
               <Avatar src={profile?.photo_url} name={name} size={32} />
@@ -66,12 +72,18 @@ export default function Header({ back, line = false, title }) {
               <Link className="btn" href="/login" style={{ marginTop: 14 }} onClick={() => setOpen(false)}>Log in</Link>
             </div>
           )}
+          {canAdd(profile) && (
+            <div style={{ padding: "16px 24px 4px" }}>
+              <Link href="/add" className="btn block" onClick={() => setOpen(false)} style={{ gap: 10 }}>
+                <span style={{ display: "inline-flex", gap: 2 }}>{Icon.cat(20)}{Icon.dog(20)}</span>+ Add an animal
+              </Link>
+            </div>
+          )}
           <nav style={{ padding: "8px 24px", display: "flex", flexDirection: "column" }} onClick={(e) => e.target.closest("a") && setOpen(false)}>
             <Link href="/">Home</Link>
             <Link href="/list/kittens">Kittens</Link>
             <Link href="/list/adult-cats">Adult cats</Link>
             <Link href="/list/dogs">Dogs</Link>
-            {canAdd(profile) && <Link href="/add">Add an animal</Link>}
             {user && <Link href="/profile">{canAdd(profile) ? "My animals & profile" : "My profile"}</Link>}
             {user && (
               <button onClick={logout} style={{ fontSize: 16, color: "var(--soft)", fontWeight: 500, borderBottom: 0 }}>Log out</button>

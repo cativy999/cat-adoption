@@ -10,9 +10,9 @@ import { CATEGORIES, STATUS, SWATCH } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
 import "../list.css";
 
-const EMPTY = { sex: [], status: ["available", "soon"], good: [], color: [] };
+const EMPTY = { sex: [], status: [], good: [], color: [] };
 const QUICK = [
-  { label: "All", set: () => ({ ...EMPTY }) },
+  { label: "All" },
   { label: "Available now", key: "status", val: ["available"] },
   { label: "Available soon", key: "status", val: ["soon"] },
   { label: "Female", key: "sex", val: ["female"] },
@@ -42,7 +42,7 @@ export default function List() {
   }, [category]);
 
   const colors = useMemo(() => [...new Set((all || []).map((a) => a.color).filter(Boolean))], [all]);
-  const shown = useMemo(
+  const matched = useMemo(
     () =>
       (all || []).filter(
         (a) =>
@@ -53,6 +53,8 @@ export default function List() {
       ),
     [all, f]
   );
+  const shown = matched.filter((a) => a.status !== "adopted");
+  const homed = matched.filter((a) => a.status === "adopted");
 
   const isOn = (q) => (q.key ? same(f[q.key], q.val) : same(f.sex, []) && same(f.good, []) && same(f.color, []) && same(f.status, EMPTY.status));
   const tapQuick = (q) => setF(q.key ? (isOn(q) ? { ...f, [q.key]: q.key === "status" ? EMPTY.status : [] } : { ...f, [q.key]: q.val }) : { ...EMPTY });
@@ -90,10 +92,17 @@ export default function List() {
         <div className="list-body">
           <aside className="side">{panel}</aside>
           <div style={{ flex: 1, minWidth: 0 }}>
-            {all && shown.length === 0 && (
+            {all && shown.length === 0 && homed.length === 0 && (
               <div className="empty">No {category.name.toLowerCase()} match these filters right now.<br /><button className="link" style={{ marginTop: 12 }} onClick={() => setF(EMPTY)}>Clear filters</button></div>
             )}
             <div className="grid">{shown.map((a) => <AnimalCard key={a.id} a={a} />)}</div>
+            {homed.length > 0 && (
+              <div className="homed">
+                <h2>Found their homes <span>{homed.length}</span></h2>
+                <p>Happy endings from our fosters 🧡</p>
+                <div className="grid">{homed.map((a) => <AnimalCard key={a.id} a={a} />)}</div>
+              </div>
+            )}
           </div>
         </div>
         <div style={{ height: 48 }} />

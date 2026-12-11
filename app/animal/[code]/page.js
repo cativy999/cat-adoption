@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
-import { Avatar, Icon, Sheet, StatusChip } from "@/components/ui";
+import { Avatar, Icon, Sheet, StatusChip, Trait } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { ageText, sexText, timeAgo, ynText, SWATCH } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
@@ -18,6 +18,7 @@ export default function AnimalPage() {
   const [photo, setPhoto] = useState(0);
   const [contact, setContact] = useState(null);
   const [shared, setShared] = useState(false);
+  const [copied, setCopied] = useState(false);
   const gal = useRef(null);
 
   useEffect(() => {
@@ -112,7 +113,9 @@ export default function AnimalPage() {
               <h1>{a.name}</h1>
               <div style={{ marginTop: 8 }}><StatusChip status={a.status} /></div>
             </div>
-            <div className="a-id"><span>ID</span>{a.code}</div>
+            <button className="a-id" onClick={async () => { try { await navigator.clipboard.writeText(a.code); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch {} }} aria-label={`Copy pet ID ${a.code}`}>
+              <span>{copied ? "Copied!" : "ID · tap to copy"}</span>{a.code}
+            </button>
           </div>
           <div className="a-foster">
             <Avatar src={a.foster?.photo_url} name={fosterName} size={28} />
@@ -135,10 +138,11 @@ export default function AnimalPage() {
             </div>
           )}
 
-          {a.description && (
+          {(a.description || a.personality?.length > 0) && (
             <div className="block">
               <h2>About {a.name}</h2>
-              <p className="desc">{a.description}</p>
+              {a.personality?.length > 0 && <div className="seg" style={{ marginTop: 10 }}>{a.personality.map((t) => <Trait key={t} t={t} />)}</div>}
+              {a.description && <p className="desc">{a.description}</p>}
             </div>
           )}
 

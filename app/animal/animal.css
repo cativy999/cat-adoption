@@ -9,7 +9,7 @@
 .a-info { padding: 0 16px; }
 .a-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-top: 20px; }
 .a-title h1 { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
-.a-id { text-align: right; font-size: 26px; font-weight: 800; letter-spacing: 0.02em; line-height: 1; }
+.a-id { all: unset; cursor: pointer; text-align: right; border-radius: 8px; padding: 2px 0 2px 8px; font-size: 26px; font-weight: 800; letter-spacing: 0.02em; line-height: 1; }
 .a-id span { display: block; font-size: 11px; font-weight: 600; color: var(--soft); letter-spacing: 0; margin-bottom: 4px; }
 .a-foster { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 14px; }
 .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; margin: 24px 0 0; padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -56,3 +56,5 @@
   .a-bar { display: flex; }
   .animal { padding-bottom: 80px; }
 }
+.a-id:active { transform: scale(.96); }
+.a-id span { white-space: nowrap; }

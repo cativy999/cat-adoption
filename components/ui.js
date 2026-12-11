@@ -1,4 +1,5 @@
 "use client";
+import { tintFor } from "@/lib/pets";
 
 export function Avatar({ src, name, size = 32, grey = false }) {
   const initial = (name || "?").trim().charAt(0).toUpperCase() || "?";
@@ -72,4 +73,11 @@ export function PawWalk() {
       ))}
     </div>
   );
+}
+
+export function Trait({ t, on = true, onClick }) {
+  const c = tintFor(t);
+  const style = on ? { background: c.bg, color: c.fg, borderColor: c.bg } : undefined;
+  if (onClick) return <button type="button" className={"chip trait" + (on ? " on" : "")} style={style} onClick={onClick} aria-pressed={on}>{t}</button>;
+  return <span className="chip trait on" style={{ ...style, cursor: "default" }}>{t}</span>;
 }

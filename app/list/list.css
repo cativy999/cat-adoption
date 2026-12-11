@@ -20,3 +20,8 @@
   .chipbar .fbtn { display: none; }
   .side { display: block; width: 240px; flex: none; position: sticky; top: 140px; align-self: flex-start; }
 }
+.homed { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--line); }
+.homed h2 { font-size: 20px; font-weight: 700; }
+.homed h2 span { font-size: 14px; color: var(--soft); font-weight: 500; margin-left: 4px; }
+.homed p { margin: 4px 0 16px; font-size: 14px; color: var(--soft); }
+.homed .pcard .ph img { filter: saturate(.85); }

@@ -117,6 +117,9 @@ drop trigger if exists touch_animals on public.animals;
 create trigger touch_animals before update on public.animals
   for each row execute function public.touch_updated_at();
 
+-- Personality chips (added later; safe to run again)
+alter table public.animals add column if not exists personality text[] not null default '{}';
+
 -- ───────────── Comments ─────────────
 create table if not exists public.comments (
   id uuid primary key default gen_random_uuid(),
