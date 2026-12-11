@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
 import { Avatar, Icon, Sheet, StatusChip, Trait } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
-import { ageText, sexText, timeAgo, ynText, SWATCH } from "@/lib/pets";
+import { ageText, categoryOf, sexText, timeAgo, ynText, LOCATIONS, SWATCH } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
 import "../animal.css";
 
@@ -87,7 +87,7 @@ export default function AnimalPage() {
 
   return (
     <main className="animal">
-      <Header back="/" />
+      <Header back={`/list/${categoryOf(a).slug}`} backOnly />
       <div className="a-layout">
         <section className="a-media">
           <div className="gal" ref={gal} onScroll={(e) => setPhoto(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
@@ -148,7 +148,22 @@ export default function AnimalPage() {
 
           <div className="block meet">
             <h2>Meet {a.name}</h2>
-            <p className="desc">We bring our animals to PetSmart on weekends. Message {fosterName} to check if {a.name} will be there, or to set up a visit.</p>
+            <p className="desc">We bring our animals to PetSmart on weekends. Message {fosterName} to check if {a.name} will be there.</p>
+            <div className="locs">
+              {LOCATIONS.map((l) => (
+                <a key={l.name} className="loc" href={l.map} target="_blank" rel="noreferrer">
+                  <span className="pin" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-6.5-6.1-6.5-11A6.5 6.5 0 0 1 18.5 10c0 4.9-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></svg>
+                  </span>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <b>{l.name}</b>
+                    <span className="when">{l.when}</span>
+                    {l.address && <span className="addr">{l.address}</span>}
+                  </span>
+                  <span className="dir">Directions</span>
+                </a>
+              ))}
+            </div>
           </div>
 
           <div className="fcard">

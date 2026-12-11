@@ -1,7 +1,4 @@
-.list-top { padding: 8px 0 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.list-top h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
-.list-top .count { font-size: 13px; color: var(--soft); }
-.foster-pill { margin-top: 14px; display: flex; align-items: center; gap: 6px; padding: 12px 16px; border-radius: 50px; background: var(--fill); font-size: 14px; }
+.foster-pill { margin-top: 14px; display: flex; align-items: center; gap: 6px; padding: 12px 16px; border-radius: 50px; background: #fff; border: 1px solid var(--line2); font-size: 14px; }
 .foster-pill b { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .foster-pill svg:last-child { margin-left: auto; }
 .chipbar { position: sticky; top: 56px; z-index: 20; background: #fff; display: flex; align-items: center; gap: 4px; margin: 10px -16px 0; padding: 8px 6px 8px 16px; }
@@ -14,8 +11,6 @@
 .fgroup:last-child { border-bottom: 0; }
 .ftitle { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
 @media (min-width: 900px) {
-  .list-top { padding-top: 32px; }
-  .list-top h1 { font-size: 40px; }
   .chipbar { top: 68px; margin: 14px 0 0; padding: 8px 0; }
   .chipbar .fbtn { display: none; }
   .side { display: block; width: 240px; flex: none; position: sticky; top: 140px; align-self: flex-start; }
@@ -26,7 +21,13 @@
 .homed p { margin: 4px 0 16px; font-size: 14px; color: var(--soft); }
 .homed .pcard .ph img { filter: saturate(.85); }
 
-/* swipe between categories: calm fade, no sliding */
-.slide.in-left, .slide.in-right { animation: softIn .5s ease; }
-.slide.out-left, .slide.out-right { opacity: 0; transition: opacity .25s ease; }
-@keyframes softIn { from { opacity: 0; } }
+
+/* Kittens / Adult cats / Dogs as the page title */
+.cat-switch { display: flex; gap: 18px; padding-top: 18px; overflow-x: auto; scrollbar-width: none; }
+.cat-switch::-webkit-scrollbar { display: none; }
+.cat-switch button { all: unset; cursor: pointer; flex: none; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: #c4c4c4; transition: color .4s ease; }
+.cat-switch button.on { color: #000; }
+.count { font-size: 13px; color: var(--soft); margin-top: 4px; }
+.grid { animation: gridIn .45s ease; }
+@keyframes gridIn { from { opacity: .35; } }
+@media (min-width: 900px) { .cat-switch { padding-top: 32px; gap: 28px; } .cat-switch button { font-size: 36px; } }

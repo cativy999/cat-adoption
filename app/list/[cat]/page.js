@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Header from "@/components/Header";
 import AnimalCard from "@/components/AnimalCard";
 import { Icon, Sheet } from "@/components/ui";
-import { useAuth, canAdd } from "@/lib/auth";
+import { useAuth } from "@/lib/auth";
 import { CATEGORIES, STATUS, SWATCH } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
 import "../list.css";
@@ -25,26 +25,34 @@ const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
 
 export default function List() {
   const { cat } = useParams();
-  const router = useRouter();
-  const idx = Math.max(0, CATEGORIES.findIndex((c) => c.slug === cat));
+  const [idx, setIdx] = useState(Math.max(0, CATEGORIES.findIndex((c) => c.slug === cat)));
   const category = CATEGORIES[idx];
   const touch = useRef(null);
-  const [enter, setEnter] = useState("");
-  const [leave, setLeave] = useState("");
+  const { user } = useAuth();
+  const [everyone, setEveryone] = useState(null);
+  const [f, setF] = useState(EMPTY);
+  const [sheet, setSheet] = useState(false);
 
+  // Load every animal once, so switching between Kittens / Adult cats / Dogs is instant.
   useEffect(() => {
-    const d = sessionStorage.getItem("listSlide");
-    if (d) { setEnter(d); sessionStorage.removeItem("listSlide"); }
+    if (!supabase) { setEveryone([]); return; }
+    supabase
+      .from("animals")
+      .select("*, foster:profiles(name,photo_url)")
+      .order("created_at", { ascending: false })
+      .then(({ data }) => setEveryone(data || []), () => setEveryone([]));
   }, []);
 
-  function goTo(i, dir) {
+  const all = useMemo(() => (everyone ? everyone.filter(category.test) : null), [everyone, category]);
+
+  function goTo(i) {
     const n = (i + CATEGORIES.length) % CATEGORIES.length;
-    sessionStorage.setItem("listSlide", dir);
-    setLeave(dir);
-    setTimeout(() => router.push(`/list/${CATEGORIES[n].slug}`), 260);
+    setIdx(n);
+    window.history.replaceState(null, "", `/list/${CATEGORIES[n].slug}`);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
   function onTouchStart(e) {
-    if (e.target.closest(".chips, .sheet, input, textarea")) { touch.current = null; return; }
+    if (e.target.closest(".chips, .sheet, .cat-switch, input, textarea")) { touch.current = null; return; }
     const t = e.touches[0];
     touch.current = { x: t.clientX, y: t.clientY, at: Date.now() };
   }
@@ -54,24 +62,8 @@ export default function List() {
     if (!s0) return;
     const t = e.changedTouches[0];
     const dx = t.clientX - s0.x, dy = t.clientY - s0.y;
-    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.8 && Date.now() - s0.at < 700) {
-      if (dx < 0) goTo(idx + 1, "left"); else goTo(idx - 1, "right");
-    }
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.8 && Date.now() - s0.at < 700) goTo(dx < 0 ? idx + 1 : idx - 1);
   }
-  const { user, profile } = useAuth();
-  const [all, setAll] = useState(null);
-  const [f, setF] = useState(EMPTY);
-  const [sheet, setSheet] = useState(false);
-
-  useEffect(() => {
-    if (!supabase) { setAll([]); return; }
-    supabase
-      .from("animals")
-      .select("*, foster:profiles(name,photo_url)")
-      .eq("species", category.species)
-      .order("created_at", { ascending: false })
-      .then(({ data }) => setAll((data || []).filter(category.test)), () => setAll([]));
-  }, [category]);
 
   const colors = useMemo(() => [...new Set((all || []).map((a) => a.color).filter(Boolean))], [all]);
   const matched = useMemo(
@@ -97,10 +89,11 @@ export default function List() {
   return (
     <main onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} style={{ overflowX: "clip", minHeight: "100vh" }}>
       <Header back="/" line />
-      <div className={"wrap slide" + (enter ? " in-" + enter : "") + (leave ? " out-" + leave : "")}>
-        <div className="list-top">
-          <h1>{category.name}</h1>
-          <div className="count">{all ? `${shown.length} looking for homes` : "Loading…"}</div>
+      <div className="wrap">
+        <div className="cat-switch" role="tablist" aria-label="Categories">
+          {CATEGORIES.map((c, i) => (
+            <button key={c.slug} role="tab" aria-selected={i === idx} className={i === idx ? "on" : ""} onClick={() => goTo(i)}>{c.name}</button>
+          ))}
         </div>
 
         {!user && (
@@ -117,6 +110,7 @@ export default function List() {
             {Icon.filter()}{nFilters > 0 && <span className="badge">{nFilters}</span>}
           </button>
         </div>
+        <div className="count">{all ? `${shown.length} looking for homes` : "Loading…"}</div>
 
         <div className="list-body">
           <aside className="side">{panel}</aside>
@@ -124,7 +118,7 @@ export default function List() {
             {all && shown.length === 0 && homed.length === 0 && (
               <div className="empty">No {category.name.toLowerCase()} match these filters right now.<br /><button className="link" style={{ marginTop: 12 }} onClick={() => setF(EMPTY)}>Clear filters</button></div>
             )}
-            <div className="grid">{shown.map((a) => <AnimalCard key={a.id} a={a} />)}</div>
+            <div className="grid" key={category.slug}>{shown.map((a) => <AnimalCard key={a.id} a={a} />)}</div>
             {homed.length > 0 && (
               <div className="homed">
                 <h2>Found their homes <span>{homed.length}</span></h2>

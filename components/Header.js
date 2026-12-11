@@ -6,7 +6,7 @@ import { useAuth, canAdd } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { Avatar, Icon } from "./ui";
 
-export default function Header({ back, line = false, title }) {
+export default function Header({ back, line = false, title, backOnly = false }) {
   const [open, setOpen] = useState(false);
   const { user, profile } = useAuth();
   const router = useRouter();
@@ -23,12 +23,20 @@ export default function Header({ back, line = false, title }) {
     <>
       <header className={"hdr" + (line ? " line" : "")}>
         <div className="hdr-left">
-          {back && (
-            <button className="icon" style={{ marginLeft: -12 }} onClick={() => (window.history.length > 1 ? router.back() : router.push(back))} aria-label="Back">
-              {Icon.back()}
+          {back && backOnly ? (
+            <button className="back-btn" onClick={() => (window.history.length > 1 ? router.back() : router.push(back))}>
+              {Icon.back(22)}<span>Back</span>
             </button>
+          ) : (
+            <>
+              {back && (
+                <button className="icon" style={{ marginLeft: -12 }} onClick={() => (window.history.length > 1 ? router.back() : router.push(back))} aria-label="Back">
+                  {Icon.back()}
+                </button>
+              )}
+              <Link href="/" className="brand">{title || "Foster to Forever"}</Link>
+            </>
           )}
-          <Link href="/" className="brand">{title || "Foster to Forever"}</Link>
         </div>
         <div className="hdr-right">
           <nav className="dlinks" aria-label="Main">

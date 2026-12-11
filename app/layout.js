@@ -6,6 +6,8 @@ import { configured } from "@/lib/supabase";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", weight: ["400", "500", "600", "700", "800"] });
 
 export const metadata = {
+  metadataBase: new URL("https://cat-adoption-petsmart.vercel.app"),
+  openGraph: { siteName: "Foster to Forever", images: ["/img/kitten.jpg"] },
   title: "Foster to Forever · Adoptable cats and dogs",
   description: "Meet adoptable kittens, cats and dogs from our volunteer foster homes. Visit us at PetSmart on weekends.",
 };

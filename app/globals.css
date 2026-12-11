@@ -121,3 +121,5 @@ textarea.inp { height: auto; min-height: 110px; padding: 12px 14px; resize: vert
 @media (min-width: 900px) { .add-round { display: none; } }
 .add-pill { display: none; }
 @media (min-width: 900px) { .add-pill { display: inline-flex; } }
+.back-btn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 0 12px 0 4px; margin-left: -8px; border-radius: 50px; font-size: 15px; font-weight: 600; }
+.back-btn:hover { background: var(--fill); }
