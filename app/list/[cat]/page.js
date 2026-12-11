@@ -38,7 +38,7 @@ export default function List() {
     if (!supabase) { setEveryone([]); return; }
     supabase
       .from("animals")
-      .select("*, foster:profiles(name,photo_url)")
+      .select("*, foster:profiles!animals_foster_id_fkey(name,photo_url)")
       .order("created_at", { ascending: false })
       .then(({ data }) => setEveryone(data || []), () => setEveryone([]));
   }, []);

@@ -40,7 +40,7 @@ export default function AnimalPage() {
     if (!supabase) { setA(null); return; }
     supabase
       .from("animals")
-      .select("*, foster:profiles(id,name,photo_url)")
+      .select("*, foster:profiles!animals_foster_id_fkey(id,name,photo_url)")
       .eq("code", CODE)
       .maybeSingle()
       .then(({ data }) => setA(data));
@@ -50,7 +50,7 @@ export default function AnimalPage() {
     if (!a) return;
     const { data } = await supabase
       .from("comments")
-      .select("*, author:profiles(id,name,photo_url,is_foster,is_admin)")
+      .select("*, author:profiles!comments_user_id_fkey(id,name,photo_url,is_foster,is_admin)")
       .eq("animal_id", a.id)
       .order("created_at", { ascending: true });
     setComments(data || []);
