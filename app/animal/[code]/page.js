@@ -208,8 +208,10 @@ export default function AnimalPage() {
             </button>
           </div>
           <div className="a-foster">
-            <Avatar src={a.foster?.photo_url} name={fosterName} size={28} />
-            <span>Fostered by <b>{fosterName}</b></span>
+            <Link href={`/foster/${a.foster_id}`} style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+              <Avatar src={a.foster?.photo_url} name={fosterName} size={28} />
+              <span>Fostered by <b style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>{fosterName}</b></span>
+            </Link>
             {canEdit && <Link className="link" href={`/add?edit=${a.code}`} style={{ marginLeft: "auto", fontSize: 14 }}>Edit</Link>}
           </div>
 
@@ -265,11 +267,13 @@ export default function AnimalPage() {
           </div>
 
           <div className="fcard">
-            <Avatar src={a.foster?.photo_url} name={fosterName} size={48} />
-            <div style={{ flex: 1 }}>
-              <div style={{ fontWeight: 700 }}>{fosterName}</div>
-              <div style={{ fontSize: 13, color: "var(--soft)" }}>Foster</div>
-            </div>
+            <Link href={`/foster/${a.foster_id}`} style={{ display: "flex", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+              <Avatar src={a.foster?.photo_url} name={fosterName} size={48} />
+              <div>
+                <div style={{ fontWeight: 700 }}>{fosterName}</div>
+                <div style={{ fontSize: 13, color: "var(--soft)" }}>See all of {fosterName}&apos;s animals ›</div>
+              </div>
+            </Link>
             <button className="btn soft" onClick={share}>{Icon.share(18)}{shared ? "Copied" : "Share"}</button>
           </div>
 
