@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Header from "@/components/Header";
 import AnimalCard from "@/components/AnimalCard";
 import { Icon, Sheet } from "@/components/ui";
+import Logo from "@/components/Logo";
 import { useAuth } from "@/lib/auth";
 import { CATEGORIES, STATUS, SWATCH } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
@@ -97,7 +98,7 @@ export default function List() {
         </div>
 
         {!user && (
-          <Link href="/login" className="foster-pill">Are you a foster? <b>Log in to add animals</b>{Icon.chevron(16)}</Link>
+          <Link href="/login" className="foster-pill"><Logo size={22} /><span>Are you a foster? <b>Log in to add animals</b></span>{Icon.chevron(16)}</Link>
         )}
 
         <div className="chipbar">
