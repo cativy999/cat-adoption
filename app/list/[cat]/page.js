@@ -41,7 +41,7 @@ export default function List() {
     const n = (i + CATEGORIES.length) % CATEGORIES.length;
     sessionStorage.setItem("listSlide", dir);
     setLeave(dir);
-    setTimeout(() => router.push(`/list/${CATEGORIES[n].slug}`), 180);
+    setTimeout(() => router.push(`/list/${CATEGORIES[n].slug}`), 260);
   }
   function onTouchStart(e) {
     if (e.target.closest(".chips, .sheet, input, textarea")) { touch.current = null; return; }
@@ -98,11 +98,6 @@ export default function List() {
     <main onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} style={{ overflowX: "clip", minHeight: "100vh" }}>
       <Header back="/" line />
       <div className={"wrap slide" + (enter ? " in-" + enter : "") + (leave ? " out-" + leave : "")}>
-        <div className="cat-tabs" role="tablist" aria-label="Categories">
-          {CATEGORIES.map((c, i) => (
-            <button key={c.slug} role="tab" aria-selected={i === idx} className={i === idx ? "on" : ""} onClick={() => i !== idx && goTo(i, i > idx ? "left" : "right")}>{c.name}</button>
-          ))}
-        </div>
         <div className="list-top">
           <h1>{category.name}</h1>
           <div className="count">{all ? `${shown.length} looking for homes` : "Loading…"}</div>
@@ -110,9 +105,6 @@ export default function List() {
 
         {!user && (
           <Link href="/login" className="foster-pill">Are you a foster? <b>Log in to add animals</b>{Icon.chevron(16)}</Link>
-        )}
-        {canAdd(profile) && (
-          <Link href={`/add?species=${category.species}`} className="foster-pill">{Icon.plus(16)} <b>Add an animal</b></Link>
         )}
 
         <div className="chipbar">
