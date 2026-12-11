@@ -4,11 +4,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAuth, canAdd } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
-import { Avatar, Icon } from "./ui";
+import { Avatar, Icon, useScrollLock } from "./ui";
 import Logo from "./Logo";
 
 export default function Header({ back, line = false, title, backOnly = false }) {
   const [open, setOpen] = useState(false);
+  useScrollLock(open);
   const { user, profile } = useAuth();
   const router = useRouter();
   const name = profile?.name || "";

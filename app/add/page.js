@@ -306,11 +306,19 @@ export default function AddAnimal() {
             return (
               <div className="fam">
                 <button type="button" className="inp pick" onClick={() => setSheet("mom")}>
-                  <span style={{ color: mom ? "inherit" : "var(--soft)" }}>{mom ? `Mom: ${mom.name}` : "Choose mom"}</span>{Icon.chevron()}
+                  <span style={{ color: "var(--soft)" }}>{mom ? "Change mom" : "Choose mom"}</span>{Icon.chevron()}
                 </button>
                 <button type="button" className="inp pick" onClick={() => setSheet("siblings")}>
-                  <span style={{ color: sibs.length ? "inherit" : "var(--soft)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{sibs.length ? `Siblings: ${sibs.map((x) => x.name).join(", ")}` : "Choose siblings"}</span>{Icon.chevron()}
+                  <span style={{ color: "var(--soft)" }}>{sibs.length ? "Add more siblings" : "Choose siblings"}</span>{Icon.chevron()}
                 </button>
+                {(mom || sibs.length > 0) && (
+                  <div className="linked">
+                    {mom && <span className="lchip"><b>Mom</b> {mom.name}<button type="button" onClick={() => set("mom_id", null)} aria-label={`Unlink mom ${mom.name}`}>{Icon.x(12)}</button></span>}
+                    {sibs.map((x) => (
+                      <span key={x.id} className="lchip"><b>Sibling</b> {x.name}<button type="button" onClick={() => setSiblings((s) => s.filter((id) => id !== x.id))} aria-label={`Unlink ${x.name}`}>{Icon.x(12)}</button></span>
+                    ))}
+                  </div>
+                )}
               </div>
             );
           })()}

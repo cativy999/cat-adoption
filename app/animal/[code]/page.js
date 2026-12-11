@@ -18,6 +18,20 @@ const HEART = (filled, size = 22) => (
   </svg>
 );
 
+const BIGHEART = (size) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+    <defs>
+      <radialGradient id="hg" cx="35%" cy="30%" r="80%">
+        <stop offset="0%" stopColor="#ffb3c7" />
+        <stop offset="55%" stopColor="#ff5c8a" />
+        <stop offset="100%" stopColor="#e0245e" />
+      </radialGradient>
+    </defs>
+    <path fill="url(#hg)" d="M12 21.2s-8.3-5-10.2-10.1C.3 7.2 2.7 3.3 6.7 3.3c2.2 0 3.9 1.2 5.3 3.2 1.4-2 3.1-3.2 5.3-3.2 4 0 6.4 3.9 4.9 7.8C20.3 16.2 12 21.2 12 21.2z" />
+    <ellipse cx="8" cy="8" rx="2.2" ry="1.4" fill="#fff" opacity=".55" transform="rotate(-30 8 8)" />
+  </svg>
+);
+
 export default function AnimalPage() {
   const { code } = useParams();
   const CODE = String(code).toUpperCase();
@@ -153,7 +167,14 @@ export default function AnimalPage() {
             ))}
           </div>
           {photos.length > 1 && <div className="counter">{photo + 1} / {photos.length}</div>}
-          {burst > 0 && <div className="burst" key={burst} aria-hidden="true">{HEART(true, 96)}</div>}
+          {burst > 0 && (
+            <div className="burst-wrap" key={burst} aria-hidden="true">
+              <div className="burst">{BIGHEART(120)}</div>
+              {[[-60, 0.15, 26], [55, 0.3, 20], [-25, 0.45, 16], [35, 0.6, 22], [0, 0.25, 14]].map(([x, d, sz], i) => (
+                <div key={i} className="mini" style={{ "--x": `${x}px`, animationDelay: `${d}s` }}>{BIGHEART(sz)}</div>
+              ))}
+            </div>
+          )}
           <div className="photo-actions">
             <button className={"pa" + (liked ? " on" : "")} onClick={() => toggleLike()} aria-pressed={liked} aria-label={liked ? "Remove heart" : "Give a heart"}>
               {HEART(liked)}{likes > 0 && <span>{likes}</span>}
@@ -214,20 +235,15 @@ export default function AnimalPage() {
           {(family.mom || family.siblings.length > 0 || family.babies.length > 0) && (
             <div className="block">
               <h2>Family</h2>
-              {[["Mom", family.mom ? [family.mom] : []], ["Siblings", family.siblings], ["Babies", family.babies]].filter(([, l]) => l.length).map(([label, list]) => (
-                <div key={label} className="famrow">
-                  <div className="famlbl">{label}</div>
-                  <div className="famcards">
-                    {list.map((m) => (
-                      <Link key={m.id} href={`/animal/${m.code}`} className="famcard">
-                        {m.photos?.[0] ? <img src={m.photos[0]} alt="" /> : <span className="ph0" />}
-                        <b>{m.name}</b>
-                        {m.status === "adopted" && <span className="soft">Adopted</span>}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              ))}
+              <div className="famcards">
+                {[...(family.mom ? [[family.mom, "Mom"]] : []), ...family.siblings.map((m) => [m, "Sibling"]), ...family.babies.map((m) => [m, "Baby"])].map(([m, label]) => (
+                  <Link key={m.id} href={`/animal/${m.code}`} className="famcard">
+                    {m.photos?.[0] ? <img src={m.photos[0]} alt="" loading="lazy" /> : <span className="ph0" />}
+                    <b>{m.name}</b>
+                    <span className="soft">{label}</span>
+                  </Link>
+                ))}
+              </div>
             </div>
           )}
 
@@ -235,9 +251,11 @@ export default function AnimalPage() {
             <h2>Meet {a.name}</h2>
             <div className="meet-row">
               <img src="/img/petsmart.png" alt="PetSmart" className="pslogo" />
-              {LOCATIONS.map((l) => (
-                <button key={l.name} className="locbtn" onClick={() => setPlace(l)}>{NAV}{l.name}</button>
-              ))}
+              <div className="locbtns">
+                {LOCATIONS.map((l) => (
+                  <button key={l.name} className="locbtn" onClick={() => setPlace(l)}>{NAV}{l.name}</button>
+                ))}
+              </div>
             </div>
             <p className="hint" style={{ marginTop: 10 }}>Weekends, {MEET_HOURS}. Message {fosterName} to check {a.name} will be there.</p>
           </div>

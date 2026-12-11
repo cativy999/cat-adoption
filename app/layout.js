@@ -13,7 +13,7 @@ export const metadata = {
   description: "Meet adoptable kittens, cats and dogs from our volunteer foster homes. Visit us at PetSmart on weekends.",
 };
 
-export const viewport = { width: "device-width", initialScale: 1, themeColor: "#ffffff" };
+export const viewport = { width: "device-width", initialScale: 1, themeColor: "#ffffff", viewportFit: "cover" };
 
 export default function RootLayout({ children }) {
   return (

@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 import { tintFor } from "@/lib/pets";
 
 export function Avatar({ src, name, size = 32, grey = false }) {
@@ -37,6 +38,7 @@ export const Icon = {
 };
 
 export function Sheet({ title, onClose, children, footer }) {
+  useScrollLock(true);
   return (
     <div className="scrim" onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
@@ -80,4 +82,16 @@ export function Trait({ t, on = true, onClick }) {
   const style = on ? { background: c.bg, color: c.fg, borderColor: c.bg } : undefined;
   if (onClick) return <button type="button" className={"chip trait" + (on ? " on" : "")} style={style} onClick={onClick} aria-pressed={on}>{t}</button>;
   return <span className="chip trait on" style={{ ...style, cursor: "default" }}>{t}</span>;
+}
+
+// Stop the page behind a pop-up from scrolling (keeps sheets and bars steady on phones).
+export function useScrollLock(on = true) {
+  useEffect(() => {
+    if (!on) return;
+    const y = window.scrollY;
+    const b = document.body.style;
+    const prev = { position: b.position, top: b.top, width: b.width, overflow: b.overflow };
+    Object.assign(b, { position: "fixed", top: `-${y}px`, width: "100%", overflow: "hidden" });
+    return () => { Object.assign(b, prev); window.scrollTo(0, y); };
+  }, [on]);
 }
