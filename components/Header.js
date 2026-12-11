@@ -1,0 +1,84 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useAuth, canAdd } from "@/lib/auth";
+import { supabase } from "@/lib/supabase";
+import { Avatar, Icon } from "./ui";
+
+export default function Header({ back, line = false, title }) {
+  const [open, setOpen] = useState(false);
+  const { user, profile } = useAuth();
+  const router = useRouter();
+  const name = profile?.name || "";
+  const role = profile ? [profile.is_foster || profile.is_admin ? "Foster" : null, profile.is_admin ? "Admin" : null].filter(Boolean).join(" · ") || "Member" : "";
+
+  async function logout() {
+    await supabase?.auth.signOut();
+    setOpen(false);
+    router.push("/");
+  }
+
+  return (
+    <>
+      <header className={"hdr" + (line ? " line" : "")}>
+        <div className="hdr-left">
+          {back && (
+            <button className="icon" style={{ marginLeft: -12 }} onClick={() => (window.history.length > 1 ? router.back() : router.push(back))} aria-label="Back">
+              {Icon.back()}
+            </button>
+          )}
+          <Link href="/" className="brand">{title || "Foster to Forever"}</Link>
+        </div>
+        <div className="hdr-right">
+          <nav className="dlinks" aria-label="Main">
+            <Link href="/list/kittens">Kittens</Link>
+            <Link href="/list/adult-cats">Adult cats</Link>
+            <Link href="/list/dogs">Dogs</Link>
+            {user ? null : <Link href="/login">Log in</Link>}
+          </nav>
+          {user && (
+            <Link href="/profile" aria-label="My profile" style={{ display: "flex" }}>
+              <Avatar src={profile?.photo_url} name={name} size={32} />
+            </Link>
+          )}
+          <button className="icon" onClick={() => setOpen(true)} aria-label="Menu">{Icon.menu()}</button>
+        </div>
+      </header>
+
+      {open && (
+        <div className="menu" role="dialog" aria-modal="true" aria-label="Menu">
+          <div className="hdr">
+            <span className="brand">Foster to Forever</span>
+            <button className="icon" onClick={() => setOpen(false)} aria-label="Close menu">{Icon.close()}</button>
+          </div>
+          {user ? (
+            <div style={{ padding: "12px 24px 20px", display: "flex", alignItems: "center", gap: 14, borderBottom: "1px solid var(--line)" }}>
+              <Avatar src={profile?.photo_url} name={name} size={56} />
+              <div>
+                <div style={{ fontSize: 18, fontWeight: 700 }}>{name || "Me"}</div>
+                <div style={{ fontSize: 13, color: "var(--soft)" }}>{role}</div>
+              </div>
+            </div>
+          ) : (
+            <div style={{ padding: "12px 24px 20px", borderBottom: "1px solid var(--line)" }}>
+              <div style={{ fontSize: 15, color: "var(--soft)", lineHeight: 1.5 }}>Log in to comment and message fosters.</div>
+              <Link className="btn" href="/login" style={{ marginTop: 14 }} onClick={() => setOpen(false)}>Log in</Link>
+            </div>
+          )}
+          <nav style={{ padding: "8px 24px", display: "flex", flexDirection: "column" }} onClick={(e) => e.target.closest("a") && setOpen(false)}>
+            <Link href="/">Home</Link>
+            <Link href="/list/kittens">Kittens</Link>
+            <Link href="/list/adult-cats">Adult cats</Link>
+            <Link href="/list/dogs">Dogs</Link>
+            {canAdd(profile) && <Link href="/add">Add an animal</Link>}
+            {user && <Link href="/profile">{canAdd(profile) ? "My animals & profile" : "My profile"}</Link>}
+            {user && (
+              <button onClick={logout} style={{ fontSize: 16, color: "var(--soft)", fontWeight: 500, borderBottom: 0 }}>Log out</button>
+            )}
+          </nav>
+        </div>
+      )}
+    </>
+  );
+}

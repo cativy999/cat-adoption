@@ -1,0 +1,46 @@
+# Foster to Forever
+
+Adoptable kittens, cats and dogs from our volunteer foster homes. Mobile-first website built with Next.js and Supabase, hosted on Vercel.
+
+- **Anyone** can browse animals and look one up by pet ID (like `K7Q2`).
+- **Logged-in people** can comment and message a foster.
+- **Fosters** (approved by an admin) can add, edit and delete their own animals and upload photos.
+- **Admins** approve fosters from their profile page.
+
+## One-time setup
+
+### 1. Supabase database
+1. Open your Supabase project → **SQL Editor** → **New query**.
+2. Paste everything from [`supabase/schema.sql`](supabase/schema.sql) and press **Run**.
+3. **Authentication → URL Configuration**: set **Site URL** to your Vercel address (for example `https://cat-adoption.vercel.app`) and add the same address under **Redirect URLs**.
+
+### 2. Make yourself the admin
+Create an account on the website first, then run this in the SQL Editor (use your own email):
+
+```sql
+update public.profiles set is_admin = true, is_foster = true
+where id = (select id from auth.users where email = 'you@example.com');
+```
+
+### 3. Vercel
+1. On vercel.com → **Add New → Project** → import `cat-adoption` from GitHub → **Deploy**.
+2. Optional: under **Settings → Environment Variables** add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to point at a different Supabase project. Without them the site uses the project's built-in defaults.
+
+## Run on your computer
+```bash
+npm install
+npm run dev
+```
+Then open http://localhost:3000.
+
+## Pages
+| Path | What it is |
+| --- | --- |
+| `/` | Home: photo deck (Kittens, Adult cats, Dogs) and pet ID search |
+| `/list/kittens` · `/list/adult-cats` · `/list/dogs` | List with quick chips and filters |
+| `/animal/K7Q2` | Animal page: photos, facts, foster, comments, message |
+| `/login` | Log in, create account, reset password |
+| `/profile` | Profile, my animals, foster request, admin approvals |
+| `/add` · `/add?edit=K7Q2` | Add or edit an animal (fosters only) |
+
+Kittens are cats under 1 year, worked out from their birthday, so they move to Adult cats by themselves.

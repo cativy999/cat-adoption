@@ -1,0 +1,277 @@
+"use client";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Header from "@/components/Header";
+import { Avatar, Icon, Sheet, StatusChip } from "@/components/ui";
+import { useAuth } from "@/lib/auth";
+import { ageText, sexText, timeAgo, ynText, SWATCH } from "@/lib/pets";
+import { supabase } from "@/lib/supabase";
+import "../animal.css";
+
+export default function AnimalPage() {
+  const { code } = useParams();
+  const CODE = String(code).toUpperCase();
+  const { user, profile } = useAuth();
+  const [a, setA] = useState(undefined);
+  const [comments, setComments] = useState([]);
+  const [photo, setPhoto] = useState(0);
+  const [contact, setContact] = useState(null);
+  const [shared, setShared] = useState(false);
+  const gal = useRef(null);
+
+  useEffect(() => {
+    if (!supabase) { setA(null); return; }
+    supabase
+      .from("animals")
+      .select("*, foster:profiles(id,name,photo_url)")
+      .eq("code", CODE)
+      .maybeSingle()
+      .then(({ data }) => setA(data));
+  }, [CODE]);
+
+  const loadComments = useCallback(async () => {
+    if (!a) return;
+    const { data } = await supabase
+      .from("comments")
+      .select("*, author:profiles(id,name,photo_url,is_foster,is_admin)")
+      .eq("animal_id", a.id)
+      .order("created_at", { ascending: true });
+    setComments(data || []);
+  }, [a]);
+  useEffect(() => { loadComments(); }, [loadComments]);
+
+  if (a === undefined) return <main><Header back="/" /><div className="empty">Loading…</div></main>;
+  if (a === null)
+    return (
+      <main>
+        <Header back="/" />
+        <div className="empty">No pet with ID {CODE}.<br /><Link className="link" href="/" style={{ display: "inline-block", marginTop: 12 }}>Back to home</Link></div>
+      </main>
+    );
+
+  const photos = a.photos?.length ? a.photos : [null];
+  const fosterName = a.foster?.name || "our foster";
+  const canEdit = user && (a.foster_id === user.id || profile?.is_admin);
+  const loginHref = `/login?next=/animal/${a.code}`;
+
+  async function openMessage() {
+    const { data } = await supabase.from("contacts").select("email,phone,prefers").eq("user_id", a.foster_id).maybeSingle();
+    setContact(data || {});
+  }
+
+  async function share() {
+    const url = window.location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: `${a.name} · ${a.code}`, url });
+      else { await navigator.clipboard.writeText(url); setShared(true); setTimeout(() => setShared(false), 2000); }
+    } catch {}
+  }
+
+  const facts = [
+    ["Sex", sexText(a.sex)],
+    ["Age", ageText(a)],
+    ["Breed", a.breed || "Not sure"],
+    ["Color", a.color ? <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><i className="dot" style={{ background: SWATCH[a.color] || "#ccc" }} />{a.color}</span> : "—"],
+    ["Spayed / neutered", ynText(a.spayed)],
+    ["Vaccinated", ynText(a.vaccinated)],
+  ];
+
+  const MessageBtn = ({ wide }) =>
+    user ? (
+      <button className={"btn" + (wide ? " block" : "")} onClick={openMessage}>Message {fosterName}</button>
+    ) : (
+      <Link className={"btn" + (wide ? " block" : "")} href={loginHref}>Message {fosterName}</Link>
+    );
+
+  return (
+    <main className="animal">
+      <Header back="/" />
+      <div className="a-layout">
+        <section className="a-media">
+          <div className="gal" ref={gal} onScroll={(e) => setPhoto(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
+            {photos.map((p, i) => (
+              <div className="slide" key={i}>{p ? <img src={p} alt={`${a.name} photo ${i + 1}`} /> : null}</div>
+            ))}
+          </div>
+          {photos.length > 1 && <div className="counter">{photo + 1} / {photos.length}</div>}
+          {photos.length > 1 && (
+            <div className="thumbs">
+              {photos.map((p, i) => (
+                <button key={i} className={i === photo ? "on" : ""} onClick={() => gal.current.scrollTo({ left: i * gal.current.clientWidth, behavior: "smooth" })} aria-label={`Photo ${i + 1}`}>
+                  <img src={p} alt="" />
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="a-info">
+          <div className="a-title">
+            <div>
+              <h1>{a.name}</h1>
+              <div style={{ marginTop: 8 }}><StatusChip status={a.status} /></div>
+            </div>
+            <div className="a-id"><span>ID</span>{a.code}</div>
+          </div>
+          <div className="a-foster">
+            <Avatar src={a.foster?.photo_url} name={fosterName} size={28} />
+            <span>Fostered by <b>{fosterName}</b></span>
+            {canEdit && <Link className="link" href={`/add?edit=${a.code}`} style={{ marginLeft: "auto", fontSize: 14 }}>Edit</Link>}
+          </div>
+
+          <dl className="facts">
+            {facts.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
+          </dl>
+
+          {a.good_with?.length > 0 && (
+            <div className="block">
+              <h2>Gets along with</h2>
+              <div className="seg" style={{ marginTop: 10 }}>
+                {a.good_with.map((g) => (
+                  <span key={g} className="chip" style={{ cursor: "default" }}>{g === "cats" ? Icon.cat(18) : g === "dogs" ? Icon.dog(18) : Icon.kid(18)}{g[0].toUpperCase() + g.slice(1)}</span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {a.description && (
+            <div className="block">
+              <h2>About {a.name}</h2>
+              <p className="desc">{a.description}</p>
+            </div>
+          )}
+
+          <div className="block meet">
+            <h2>Meet {a.name}</h2>
+            <p className="desc">We bring our animals to PetSmart on weekends. Message {fosterName} to check if {a.name} will be there, or to set up a visit.</p>
+          </div>
+
+          <div className="fcard">
+            <Avatar src={a.foster?.photo_url} name={fosterName} size={48} />
+            <div style={{ flex: 1 }}>
+              <div style={{ fontWeight: 700 }}>{fosterName}</div>
+              <div style={{ fontSize: 13, color: "var(--soft)" }}>Foster</div>
+            </div>
+            <button className="btn soft" onClick={share}>{Icon.share(18)}{shared ? "Copied" : "Share"}</button>
+          </div>
+
+          <Comments a={a} comments={comments} reload={loadComments} loginHref={loginHref} />
+        </section>
+
+        <aside className="a-side">
+          <div className="side-card">
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <Avatar src={a.foster?.photo_url} name={fosterName} size={44} />
+              <div>
+                <div style={{ fontWeight: 700 }}>{a.name} · {a.code}</div>
+                <div style={{ fontSize: 13, color: "var(--soft)" }}>Foster {fosterName}</div>
+              </div>
+            </div>
+            <div style={{ marginTop: 16 }}><MessageBtn wide /></div>
+            {!user && <div className="hint" style={{ textAlign: "center" }}>You&apos;ll log in first.</div>}
+          </div>
+        </aside>
+      </div>
+
+      <div className="bar a-bar">
+        <Avatar src={a.foster?.photo_url} name={fosterName} size={36} />
+        <div style={{ flex: 1, minWidth: 0, lineHeight: 1.25 }}>
+          <div style={{ fontWeight: 700, fontSize: 14 }}>{a.name} · {a.code}</div>
+          <div style={{ fontSize: 12, color: "var(--soft)" }}>Foster {fosterName}</div>
+        </div>
+        <MessageBtn />
+      </div>
+
+      {contact && (
+        <Sheet title={`Message ${fosterName}`} onClose={() => setContact(null)}>
+          <p style={{ fontSize: 15, lineHeight: 1.5, marginTop: 12 }}>Say hi and mention <b>{a.name} ({a.code})</b>.</p>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 8 }}>
+            {contact.phone && (
+              <a className="btn block" href={`sms:${contact.phone}?&body=${encodeURIComponent(`Hi ${fosterName}! I'm interested in ${a.name} (${a.code}).`)}`}>Text {contact.phone}</a>
+            )}
+            {contact.email && (
+              <a className={"btn block" + (contact.phone ? " ghost" : "")} href={`mailto:${contact.email}?subject=${encodeURIComponent(`About ${a.name} (${a.code})`)}`}>Email {contact.email}</a>
+            )}
+            {!contact.phone && !contact.email && <div className="hint">This foster hasn&apos;t added contact details yet. Leave a comment below instead.</div>}
+          </div>
+        </Sheet>
+      )}
+    </main>
+  );
+}
+
+function Comments({ a, comments, reload, loginHref }) {
+  const { user } = useAuth();
+  const [body, setBody] = useState("");
+  const [replyTo, setReplyTo] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const top = comments.filter((c) => !c.parent_id);
+  const kids = (id) => comments.filter((c) => c.parent_id === id);
+
+  async function post(e) {
+    e.preventDefault();
+    if (!body.trim()) return;
+    setBusy(true);
+    setErr("");
+    const { error } = await supabase.from("comments").insert({ animal_id: a.id, body: body.trim(), parent_id: replyTo?.id || null });
+    setBusy(false);
+    if (error) return setErr(error.message);
+    setBody("");
+    setReplyTo(null);
+    reload();
+  }
+  async function remove(id) {
+    await supabase.from("comments").delete().eq("id", id);
+    reload();
+  }
+
+  const One = ({ c, reply }) => {
+    const isFoster = c.author?.id === a.foster_id;
+    return (
+      <div className="cm" style={reply ? { marginLeft: 28 } : null}>
+        <Avatar src={c.author?.photo_url} name={c.author?.name} size={reply ? 28 : 32} grey={!isFoster} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="cm-h"><b>{c.author?.name || "Someone"}</b>{isFoster && <span className="tag">Foster</span>}<span className="when">{timeAgo(c.created_at)}</span></div>
+          <div className="cm-b">{c.body}</div>
+          <div className="cm-a">
+            {user && !reply && <button className="link" onClick={() => setReplyTo(c)}>Reply</button>}
+            {user && c.user_id === user.id && <button className="link" onClick={() => remove(c.id)}>Delete</button>}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="block comments">
+      <h2>Questions and comments{comments.length ? ` (${comments.length})` : ""}</h2>
+      <div className="cms">
+        {top.length === 0 && <div className="hint" style={{ marginTop: 0 }}>No comments yet. Ask {a.foster?.name || "the foster"} anything.</div>}
+        {top.map((c) => (
+          <div key={c.id} className="thread">
+            <One c={c} />
+            {kids(c.id).map((r) => <One key={r.id} c={r} reply />)}
+          </div>
+        ))}
+      </div>
+      {user ? (
+        <form onSubmit={post} className="cform">
+          {replyTo && <div className="hint" style={{ marginTop: 0, marginBottom: 8 }}>Replying to {replyTo.author?.name} · <button type="button" className="link" onClick={() => setReplyTo(null)}>Cancel</button></div>}
+          <textarea className="inp" value={body} onChange={(e) => setBody(e.target.value)} placeholder={`Ask about ${a.name}…`} rows={3} maxLength={2000} />
+          {err && <div className="err">{err}</div>}
+          <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 10 }}>
+            <button className="btn" disabled={busy || !body.trim()}>{busy ? "Posting…" : "Post"}</button>
+          </div>
+        </form>
+      ) : (
+        <div className="loginbox">
+          <div style={{ fontWeight: 600 }}>Want to ask something?</div>
+          <div style={{ fontSize: 14, color: "var(--soft)", marginTop: 4 }}>Log in to comment. It keeps spam away from our fosters.</div>
+          <Link className="btn" href={loginHref} style={{ marginTop: 14 }}>Log in to comment</Link>
+        </div>
+      )}
+    </div>
+  );
+}
