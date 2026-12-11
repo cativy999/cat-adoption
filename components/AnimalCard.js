@@ -7,7 +7,8 @@ export default function AnimalCard({ a }) {
     <Link href={`/animal/${a.code}`} className="pcard">
       <div className="ph">
         {a.photos?.[0] ? <img src={a.photos[0]} alt={a.name} loading="lazy" /> : null}
-        {a.status !== "available" && <StatusChip status={a.status} />}
+        {a.status === "soon" && <StatusChip status={a.status} />}
+        {a.status === "adopted" && <span className="adopted-tag">Adopted</span>}
       </div>
       <div className="nm"><span>{a.name}</span><span>{a.code}</span></div>
       <div className="meta">{sexText(a.sex)} · {ageText(a)}</div>

@@ -121,19 +121,19 @@ export default function Profile() {
             </div>
             <div style={{ marginTop: 8 }}>
               {shown.length === 0 && <div className="empty" style={{ padding: "28px 0" }}>Nothing here yet. Tap “Add animal” to post your first one.</div>}
-              {shown.map((a) => (
-                <div key={a.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 0", borderBottom: "1px solid var(--line)" }}>
-                  <Link href={`/animal/${a.code}`} style={{ display: "flex", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
-                    {a.photos?.[0] ? <img src={a.photos[0]} alt="" style={{ width: 56, height: 56, borderRadius: 8, objectFit: "cover" }} /> : <span style={{ width: 56, height: 56, borderRadius: 8, background: "var(--fill)" }} />}
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontWeight: 700 }}>{a.name} <span style={{ color: "var(--soft)", fontWeight: 600, fontSize: 13 }}>· {a.code}</span></div>
-                      <div style={{ fontSize: 13, color: "var(--soft)", marginTop: 2 }}>{ageText(a)}</div>
-                      <div style={{ marginTop: 6 }}><StatusChip status={a.status} /></div>
+              {familyGroups(shown).map((g, gi) =>
+                g.length > 1 ? (
+                  <div key={gi} className="famgroup">
+                    <div className="famgroup-h">
+                      <span className="famdots" aria-hidden="true">{g.slice(0, 4).map((a) => a.photos?.[0] ? <img key={a.id} src={a.photos[0]} alt="" /> : <span key={a.id} />)}</span>
+                      Family · {g.length}
                     </div>
-                  </Link>
-                  <Link className="link" href={`/add?edit=${a.code}`} style={{ fontSize: 14 }}>Edit</Link>
-                </div>
-              ))}
+                    {g.map((a) => <Row key={a.id} a={a} mom={g.find((m) => m.id === a.mom_id)} />)}
+                  </div>
+                ) : (
+                  <Row key={g[0].id} a={g[0]} />
+                )
+              )}
             </div>
           </>
         )}
@@ -181,6 +181,37 @@ export default function Profile() {
         </div>
       )}
     </main>
+  );
+}
+
+// Put animals linked by mom or litter into the same group.
+function familyGroups(list) {
+  const parent = new Map(list.map((a) => [a.id, a.id]));
+  const find = (x) => (parent.get(x) === x ? x : find(parent.get(x)));
+  const join = (x, y) => parent.has(x) && parent.has(y) && parent.set(find(x), find(y));
+  const byLitter = {};
+  list.forEach((a) => {
+    if (a.mom_id) join(a.id, a.mom_id);
+    if (a.litter_id) { if (byLitter[a.litter_id]) join(a.id, byLitter[a.litter_id]); else byLitter[a.litter_id] = a.id; }
+  });
+  const groups = new Map();
+  list.forEach((a) => { const r = find(a.id); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(a); });
+  return [...groups.values()].map((g) => g.sort((x, y) => (x.id === y.mom_id ? -1 : y.id === x.mom_id ? 1 : 0)));
+}
+
+function Row({ a, mom }) {
+  return (
+    <div className="prow">
+      <Link href={`/animal/${a.code}`} style={{ display: "flex", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
+        {a.photos?.[0] ? <img src={a.photos[0]} alt="" style={{ width: 56, height: 56, borderRadius: 8, objectFit: "cover" }} /> : <span style={{ width: 56, height: 56, borderRadius: 8, border: "1px solid var(--line)" }} />}
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontWeight: 700 }}>{a.name} <span style={{ color: "var(--soft)", fontWeight: 600, fontSize: 13 }}>· {a.code}</span></div>
+          <div style={{ fontSize: 13, color: "var(--soft)", marginTop: 2 }}>{ageText(a)}{mom ? ` · ${mom.name}'s baby` : ""}</div>
+          <div style={{ marginTop: 6 }}><StatusChip status={a.status} /></div>
+        </div>
+      </Link>
+      <Link className="link" href={`/add?edit=${a.code}`} style={{ fontSize: 14 }}>Edit</Link>
+    </div>
   );
 }
 

@@ -148,8 +148,8 @@ export default function AddAnimal() {
     if (litter && siblings.length) await supabase.from("animals").update({ litter_id: litter }).in("id", siblings);
     const dropped = prevSiblings.filter((id) => !siblings.includes(id));
     if (dropped.length) await supabase.from("animals").update({ litter_id: null }).in("id", dropped);
-    setDone(data);
-    window.scrollTo(0, 0);
+    sessionStorage.setItem("toast", editing ? `${data.name} saved` : `${data.name} is posted · ID ${data.code}`);
+    router.push(`/animal/${data.code}`);
   }
 
   async function remove() {

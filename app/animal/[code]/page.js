@@ -18,19 +18,21 @@ const HEART = (filled, size = 22) => (
   </svg>
 );
 
-const BIGHEART = (size) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-    <defs>
-      <radialGradient id="hg" cx="35%" cy="30%" r="80%">
-        <stop offset="0%" stopColor="#ffb3c7" />
-        <stop offset="55%" stopColor="#ff5c8a" />
-        <stop offset="100%" stopColor="#e0245e" />
-      </radialGradient>
-    </defs>
-    <path fill="url(#hg)" d="M12 21.2s-8.3-5-10.2-10.1C.3 7.2 2.7 3.3 6.7 3.3c2.2 0 3.9 1.2 5.3 3.2 1.4-2 3.1-3.2 5.3-3.2 4 0 6.4 3.9 4.9 7.8C20.3 16.2 12 21.2 12 21.2z" />
-    <ellipse cx="8" cy="8" rx="2.2" ry="1.4" fill="#fff" opacity=".55" transform="rotate(-30 8 8)" />
+// Same soft floating hearts as the home page, just more of them.
+const SOFTHEART = (size, color) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill={color} aria-hidden="true">
+    <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" />
   </svg>
 );
+const BURST = [
+  { x: 50, d: 0, s: 64, r: -4, dx: 6, c: "#f48fb1" },
+  { x: 30, d: 0.15, s: 26, r: -14, dx: -10, c: "#f8bbd0" },
+  { x: 68, d: 0.25, s: 32, r: 12, dx: 8, c: "#f48fb1" },
+  { x: 42, d: 0.4, s: 18, r: 8, dx: -6, c: "#fce4ec" },
+  { x: 60, d: 0.55, s: 22, r: -10, dx: 10, c: "#f8bbd0" },
+  { x: 22, d: 0.7, s: 16, r: 10, dx: 4, c: "#f48fb1" },
+  { x: 78, d: 0.8, s: 18, r: -8, dx: -8, c: "#fce4ec" },
+];
 
 export default function AnimalPage() {
   const { code } = useParams();
@@ -46,6 +48,8 @@ export default function AnimalPage() {
   const [liked, setLiked] = useState(false);
   const [burst, setBurst] = useState(0);
   const [place, setPlace] = useState(null);
+  const [toast, setToast] = useState("");
+  useEffect(() => { const t = sessionStorage.getItem("toast"); if (t) { setToast(t); sessionStorage.removeItem("toast"); } }, []);
   const [family, setFamily] = useState({ mom: null, siblings: [], babies: [] });
   const lastTap = useRef(0);
   const gal = useRef(null);
@@ -166,12 +170,12 @@ export default function AnimalPage() {
               <div className="slide" key={i}>{p ? <img src={p} alt={`${a.name} photo ${i + 1}`} /> : null}</div>
             ))}
           </div>
+          {a.status === "adopted" && <span className="adopted-tag" style={{ right: 12, bottom: 12, fontSize: 13, padding: "6px 12px" }}>Adopted</span>}
           {photos.length > 1 && <div className="counter">{photo + 1} / {photos.length}</div>}
           {burst > 0 && (
             <div className="burst-wrap" key={burst} aria-hidden="true">
-              <div className="burst">{BIGHEART(120)}</div>
-              {[[-60, 0.15, 26], [55, 0.3, 20], [-25, 0.45, 16], [35, 0.6, 22], [0, 0.25, 14]].map(([x, d, sz], i) => (
-                <div key={i} className="mini" style={{ "--x": `${x}px`, animationDelay: `${d}s` }}>{BIGHEART(sz)}</div>
+              {BURST.map((h, i) => (
+                <span key={i} className="fh" style={{ left: `${h.x}%`, animationDelay: `${h.d}s`, "--r": `${h.r}deg`, "--dx": `${h.dx}px` }}>{SOFTHEART(h.s, h.c)}</span>
               ))}
             </div>
           )}
@@ -295,6 +299,8 @@ export default function AnimalPage() {
         </div>
         <MessageBtn />
       </div>
+
+      {toast && <div className="toast" role="status">{toast}</div>}
 
       {place && (
         <Sheet title={`${place.name} PetSmart`} onClose={() => setPlace(null)}>

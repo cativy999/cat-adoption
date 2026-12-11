@@ -69,20 +69,12 @@
 .pa.on svg { animation: pop .35s cubic-bezier(.3,1.6,.6,1); }
 @keyframes pop { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
 .burst-wrap { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.burst { position: absolute; left: 50%; top: 50%; animation: dream 2.2s cubic-bezier(.25,.8,.3,1) forwards; filter: drop-shadow(0 6px 18px rgba(224,36,94,.35)); }
-@keyframes dream {
-  0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; }
-  18% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
-  32% { transform: translate(-50%, -52%) scale(1); }
-  60% { transform: translate(calc(-50% + 6px), -68%) scale(1.02) rotate(4deg); opacity: 1; }
-  100% { transform: translate(calc(-50% - 4px), -105%) scale(.92) rotate(-3deg); opacity: 0; }
-}
-.mini { position: absolute; left: calc(50% + var(--x)); top: 58%; opacity: 0; animation: drift 2.4s ease-out forwards; }
-@keyframes drift {
-  0% { transform: translate(-50%, 0) scale(.4); opacity: 0; }
-  20% { opacity: .95; }
-  50% { transform: translate(calc(-50% + 8px), -60px) scale(1); }
-  100% { transform: translate(calc(-50% - 6px), -150px) scale(.8); opacity: 0; }
+.fh { position: absolute; bottom: 30%; opacity: 0; transform: translateX(-50%); animation: softFloat 2.6s ease-out forwards; }
+@keyframes softFloat {
+  0% { opacity: 0; transform: translate(-50%, 20px) rotate(var(--r)) scale(.5); }
+  15% { opacity: 1; transform: translate(-50%, 0) rotate(0deg) scale(1); }
+  55% { opacity: .9; transform: translate(calc(-50% + var(--dx)), -70px) rotate(calc(var(--r) * -1)) scale(1); }
+  100% { opacity: 0; transform: translate(calc(-50% - var(--dx)), -150px) rotate(var(--r)) scale(.85); }
 }
 .gal-wrap { position: relative; }
 .famcards { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin-top: 12px; padding-bottom: 2px; }
