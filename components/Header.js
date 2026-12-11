@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useAuth, canAdd } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { Avatar, Icon } from "./ui";
+import Logo from "./Logo";
 
 export default function Header({ back, line = false, title, backOnly = false }) {
   const [open, setOpen] = useState(false);
@@ -34,7 +35,7 @@ export default function Header({ back, line = false, title, backOnly = false }) 
                   {Icon.back()}
                 </button>
               )}
-              <Link href="/" className="brand">{title || "Foster to Forever"}</Link>
+              <Link href="/" className="brand" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>{!title && <Logo size={20} />}{title || "Foster to Forever"}</Link>
             </>
           )}
         </div>
@@ -63,7 +64,7 @@ export default function Header({ back, line = false, title, backOnly = false }) 
       {open && (
         <div className="menu" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="hdr">
-            <span className="brand">Foster to Forever</span>
+            <span className="brand" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><Logo size={20} />Foster to Forever</span>
             <button className="icon" onClick={() => setOpen(false)} aria-label="Close menu">{Icon.close()}</button>
           </div>
           {user ? (

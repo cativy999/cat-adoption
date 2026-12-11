@@ -59,9 +59,12 @@
 .a-id:active { transform: scale(.96); }
 .a-id span { white-space: nowrap; }
 .locs { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
-.loc { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 12px; border: 1px solid var(--line); }
+.loc { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 12px; border: 1px solid var(--line); }
 .loc:hover { border-color: var(--line2); }
 .loc .pin { width: 44px; height: 44px; border-radius: 10px; background: #fff4d1; color: #6b5300; display: flex; align-items: center; justify-content: center; flex: none; }
 .loc b { display: block; font-size: 15px; }
 .loc .when, .loc .addr { display: block; font-size: 13px; color: var(--soft); margin-top: 2px; }
 .loc .dir { font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.loc .maps { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.loc .maps a { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 50px; border: 1px solid #000; font-size: 13px; font-weight: 600; }
+.loc .maps a:first-child { background: #000; color: #fff; }

@@ -151,17 +151,20 @@ export default function AnimalPage() {
             <p className="desc">We bring our animals to PetSmart on weekends. Message {fosterName} to check if {a.name} will be there.</p>
             <div className="locs">
               {LOCATIONS.map((l) => (
-                <a key={l.name} className="loc" href={l.map} target="_blank" rel="noreferrer">
+                <div key={l.name} className="loc">
                   <span className="pin" aria-hidden="true">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-6.5-6.1-6.5-11A6.5 6.5 0 0 1 18.5 10c0 4.9-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></svg>
                   </span>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <b>{l.name}</b>
                     <span className="when">{l.when}</span>
-                    {l.address && <span className="addr">{l.address}</span>}
+                    <span className="addr">{l.address}</span>
+                    <span className="maps">
+                      <a href={l.google} target="_blank" rel="noreferrer">Google Maps</a>
+                      <a href={l.apple} target="_blank" rel="noreferrer">Apple Maps</a>
+                    </span>
                   </span>
-                  <span className="dir">Directions</span>
-                </a>
+                </div>
               ))}
             </div>
           </div>
