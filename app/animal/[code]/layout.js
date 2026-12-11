@@ -14,7 +14,7 @@ export async function generateMetadata({ params }) {
     if (!a) return { title: `Pet ${CODE} · Foster to Forever` };
     const title = `Meet ${a.name} · ${a.code}`;
     const description = (a.description || `${a.name} is looking for a home. Visit us at PetSmart on weekends.`).slice(0, 180);
-    const images = a.photos?.[0] ? [{ url: a.photos[0], alt: a.name }] : ["/img/" + (a.species === "dog" ? "puppy" : "kitten") + ".jpg"];
+    const images = a.photos?.[0] ? [{ url: a.photos[0], alt: a.name }] : ["/og.png"];
     return {
       title: `${title} · Foster to Forever`,
       description,
