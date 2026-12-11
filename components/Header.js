@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAuth, canAdd } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
@@ -12,7 +12,6 @@ export default function Header({ back, line = false, title, backOnly = false }) 
   useScrollLock(open);
   const { user, profile } = useAuth();
   const router = useRouter();
-  const path = usePathname();
   const [sharedSite, setSharedSite] = useState(false);
   const name = profile?.name || "";
   const role = profile ? [profile.is_foster || profile.is_admin ? "Foster" : null, profile.is_admin ? "Admin" : null].filter(Boolean).join(" · ") || "Member" : "";
@@ -70,9 +69,6 @@ export default function Header({ back, line = false, title, backOnly = false }) 
             <Link href="/profile" aria-label="My profile" style={{ display: "flex" }}>
               <Avatar src={profile?.photo_url} name={name} size={32} />
             </Link>
-          )}
-          {path === "/" && (
-            <button className="icon" onClick={shareSite} aria-label="Share this site">{sharedSite ? <span style={{ fontSize: 12, fontWeight: 600 }}>Copied</span> : Icon.share(22)}</button>
           )}
           <button className="icon" onClick={() => setOpen(true)} aria-label="Menu">{Icon.menu()}</button>
         </div>

@@ -29,7 +29,7 @@ export const Icon = {
   q: (s = 16) => <svg width={s} height={s} viewBox="0 0 24 24" {...P} strokeWidth={2.2}><path d="M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5" /><circle cx="12" cy="17.5" r=".6" fill="currentColor" /></svg>,
   plus: (s = 20) => <svg width={s} height={s} viewBox="0 0 24 24" {...P}><path d="M12 5v14M5 12h14" /></svg>,
   minus: (s = 20) => <svg width={s} height={s} viewBox="0 0 24 24" {...P}><path d="M5 12h14" /></svg>,
-  share: (s = 20) => <svg width={s} height={s} viewBox="0 0 24 24" {...P}><path d="M12 4v11M7 9l5-5 5 5M5 14v5h14v-5" /></svg>,
+  share: (s = 20) => <svg width={s} height={s} viewBox="0 0 24 24" {...P}><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z" /></svg>,
   camera: (s = 22) => <svg width={s} height={s} viewBox="0 0 24 24" {...P}><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>,
   chevron: (s = 18) => <svg width={s} height={s} viewBox="0 0 24 24" {...P}><path d="M9 6l6 6-6 6" /></svg>,
   cat: (s = 28) => <svg width={s} height={s} viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M7 4l5 6h8l5-6v12c0 6-4 11-9 11S7 22 7 16z" /><circle cx="12.5" cy="15.5" r="1.4" fill="#fff" /><circle cx="19.5" cy="15.5" r="1.4" fill="#fff" /></svg>,
