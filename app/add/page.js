@@ -34,7 +34,8 @@ function approxFrom(birthday) {
 
 export default function AddAnimal() {
   const router = useRouter();
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, refresh } = useAuth();
+  const [fErr, setFErr] = useState("");
   const [f, setF] = useState(blank);
   const [editing, setEditing] = useState(null); // existing row
   const [sheet, setSheet] = useState(null); // 'breed' | 'color'
@@ -77,8 +78,15 @@ export default function AddAnimal() {
         <Header back="/" />
         <div className="narrow" style={{ paddingTop: 40, textAlign: "center" }}>
           <h1 style={{ fontSize: 24 }}>Only fosters can add animals</h1>
-          <p style={{ color: "var(--soft)", lineHeight: 1.5 }}>Go to your profile and tap “I’m a foster”. Then come back here.</p>
-          <Link className="btn" href="/profile" style={{ marginTop: 12 }}>Go to my profile</Link>
+          <p style={{ color: "var(--soft)", lineHeight: 1.5 }}>Are you one of our fosters? Tap below and you can post right away.</p>
+          <button className="btn" style={{ marginTop: 12 }} onClick={async () => {
+            setFErr("");
+            const { data, error } = await supabase.from("profiles").update({ is_foster: true }).eq("id", user.id).select("is_foster");
+            if (error) return setFErr(error.message);
+            if (!data?.length || !data[0].is_foster) return setFErr("The database still has the old approval rule. Run the latest supabase-schema.sql in Supabase, then try again.");
+            refresh();
+          }}>I&apos;m a foster</button>
+          {fErr && <div className="err" role="alert">{fErr}</div>}
         </div>
       </main>
     );

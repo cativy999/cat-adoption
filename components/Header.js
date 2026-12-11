@@ -39,7 +39,7 @@ export default function Header({ back, line = false, title }) {
           </nav>
           {canAdd(profile) && (
             <>
-              <Link href="/add" className="btn add-animal add-pill"><span className="ic">{Icon.cat(18)}{Icon.dog(18)}</span>+ Add an animal</Link>
+              <Link href="/add" className="btn add-animal add-pill" aria-label="Add an animal">{Icon.plus(18)} Add<span className="ic" aria-hidden="true">{Icon.cat(16)}{Icon.dog(16)}</span></Link>
               <Link href="/add" className="icon add-round" aria-label="Add an animal" style={{ background: "#000", color: "#fff", width: 36, height: 36 }}>{Icon.plus(20)}</Link>
             </>
           )}
@@ -75,7 +75,7 @@ export default function Header({ back, line = false, title }) {
           {canAdd(profile) && (
             <div style={{ padding: "16px 24px 4px" }}>
               <Link href="/add" className="btn block" onClick={() => setOpen(false)} style={{ gap: 10 }}>
-                <span style={{ display: "inline-flex", gap: 2 }}>{Icon.cat(20)}{Icon.dog(20)}</span>+ Add an animal
+                {Icon.plus(20)} Add<span style={{ display: "inline-flex", gap: 2 }} aria-hidden="true">{Icon.cat(18)}{Icon.dog(18)}</span>
               </Link>
             </div>
           )}
