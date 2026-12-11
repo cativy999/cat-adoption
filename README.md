@@ -1,5 +1,7 @@
 # Foster to Forever
 
+Live site: https://cat-adoption-petsmart.vercel.app
+
 Adoptable kittens, cats and dogs from our volunteer foster homes. Mobile-first website built with Next.js and Supabase, hosted on Vercel.
 
 - **Anyone** can browse animals and look one up by pet ID (like `K7Q2`).
