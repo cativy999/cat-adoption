@@ -113,7 +113,14 @@ export default function List() {
           <aside className="side">{panel}</aside>
           <div style={{ flex: 1, minWidth: 0 }}>
             {all && shown.length === 0 && homed.length === 0 && (
-              <div className="empty">No {category.name.toLowerCase()} match these filters right now.<br /><button className="link" style={{ marginTop: 12 }} onClick={() => setF(EMPTY)}>Clear filters</button></div>
+              <div className="empty">
+                {category.species === "dog" && <img className="empty-pixel" src="/img/pixel-dog.svg" alt="" />}
+                {all.length === 0 ? (
+                  <>No {category.name.toLowerCase()} right now.<br />Check back soon!</>
+                ) : (
+                  <>No {category.name.toLowerCase()} match these filters right now.<br /><button className="link" style={{ marginTop: 12 }} onClick={() => setF(EMPTY)}>Clear filters</button></>
+                )}
+              </div>
             )}
             <div className="grid" key={category.slug}>{shown.map((a) => <AnimalCard key={a.id} a={a} />)}</div>
             {homed.length > 0 && (
