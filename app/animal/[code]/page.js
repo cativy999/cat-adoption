@@ -354,7 +354,7 @@ export default function AnimalPage() {
           {apptLocs.length > 0 && (
             <div className="appt-note">
               <span className="appt-tag static">APPT</span>
-              <span>{apptLocs.map((l) => l.name).join(" & ")} PetSmart is by appointment only. Ask {fosterName} for a time if you want to meet {a.name} there.</span>
+              <span>{apptLocs.map((l) => l.name).join(" & ")} is by appointment only.</span>
             </div>
           )}
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 8 }}>
