@@ -122,6 +122,7 @@ export default function AnimalPage() {
   const fosterName = a.foster?.name || "our foster";
   const canEdit = user && (a.foster_id === user.id || profile?.is_admin);
   const loginHref = `/login?next=/animal/${a.code}`;
+  const apptLocs = locationsOf(a).filter((l) => l.appointment);
 
   async function openMessage() {
     const { data } = await supabase.from("contacts").select("email,phone,prefers").eq("user_id", a.foster_id).maybeSingle();
@@ -285,7 +286,7 @@ export default function AnimalPage() {
               <img src="/img/petsmart.png" alt="PetSmart" className="pslogo" />
               <div className="locbtns">
                 {locationsOf(a).map((l) => (
-                  <button key={l.name} className="locbtn" onClick={() => setPlace(l)}>{NAV}{l.name}</button>
+                  <button key={l.name} className="locbtn" onClick={() => setPlace(l)} aria-label={l.appointment ? `${l.name}, by appointment` : l.name}>{NAV}{l.name}{l.appointment && <span className="appt-tag" aria-hidden="true">APPT</span>}</button>
                 ))}
               </div>
             </div>
@@ -350,9 +351,15 @@ export default function AnimalPage() {
       {contact && (
         <Sheet title={`Message ${fosterName}`} onClose={() => setContact(null)}>
           <p style={{ fontSize: 15, lineHeight: 1.5, marginTop: 12 }}>Say hi and mention <b>{a.name} ({a.code})</b>.</p>
+          {apptLocs.length > 0 && (
+            <div className="appt-note">
+              <span className="appt-tag static">APPT</span>
+              <span>{apptLocs.map((l) => l.name).join(" & ")} PetSmart is by appointment only. Ask {fosterName} for a time if you want to meet {a.name} there.</span>
+            </div>
+          )}
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 8 }}>
             {contact.phone && (
-              <a className="btn block" href={`sms:${contact.phone}?&body=${encodeURIComponent(`Hi ${fosterName}! I'm interested in ${a.name} (${a.code}).`)}`}>Text {contact.phone}</a>
+              <a className="btn block" href={`sms:${contact.phone}?&body=${encodeURIComponent(`Hi ${fosterName}! I'm interested in ${a.name} (${a.code}).${apptLocs.length && apptLocs.length === locationsOf(a).length ? ` Could we set up a time at ${apptLocs[0].name}?` : ""}`)}`}>Text {contact.phone}</a>
             )}
             {contact.email && (
               <a className={"btn block" + (contact.phone ? " ghost" : "")} href={`mailto:${contact.email}?subject=${encodeURIComponent(`About ${a.name} (${a.code})`)}`}>Email {contact.email}</a>
