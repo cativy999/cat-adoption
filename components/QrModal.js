@@ -12,13 +12,16 @@ export const QR_ICON = (s = 20) => (
   </svg>
 );
 
-const OPTS = { errorCorrectionLevel: "M", margin: 1, color: { dark: "#000000", light: "#ffffff" } };
+export const SITE = "https://cat-adoption-petsmart.vercel.app";
+const OPTS = { errorCorrectionLevel: "M", margin: 2, color: { dark: "#000000", light: "#ffffff" } };
 
 // Pop-up with the pet's QR code, name and ID. Tap outside or × to close.
 export default function QrModal({ name, code, onClose }) {
   useScrollLock(true);
   const [src, setSrc] = useState("");
-  const url = typeof window !== "undefined" ? `${window.location.origin}/animal/${code}` : "";
+  // Always point at the live site, so codes made on a preview or on a
+  // phone's local copy still open for whoever scans them.
+  const url = `${SITE}/animal/${code}`;
 
   useEffect(() => {
     QRCode.toDataURL(url, { ...OPTS, width: 560 }).then(setSrc).catch(() => {});
