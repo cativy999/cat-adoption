@@ -7,7 +7,7 @@ import QrModal, { QR_ICON } from "@/components/QrModal";
 import { EYE } from "@/components/AnimalCard";
 import { Avatar, Icon, Sheet, StatusChip, Trait } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
-import { ageText, categoryOf, sexText, timeAgo, dateShort, ynText, LOCATIONS, MEET_HOURS, SWATCH } from "@/lib/pets";
+import { ageText, categoryOf, sexText, timeAgo, dateShort, ynText, locationsOf, MEET_HOURS, SWATCH } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
 import "../animal.css";
 
@@ -284,12 +284,12 @@ export default function AnimalPage() {
             <div className="meet-row">
               <img src="/img/petsmart.png" alt="PetSmart" className="pslogo" />
               <div className="locbtns">
-                {LOCATIONS.map((l) => (
+                {locationsOf(a).map((l) => (
                   <button key={l.name} className="locbtn" onClick={() => setPlace(l)}>{NAV}{l.name}</button>
                 ))}
               </div>
             </div>
-            <p className="hint" style={{ marginTop: 10 }}>Weekends, {MEET_HOURS}. Message {fosterName} to check {a.name} will be there.</p>
+            <MeetHint locs={locationsOf(a)} who={fosterName} name={a.name} />
           </div>
 
           <div className="fcard">
@@ -338,9 +338,10 @@ export default function AnimalPage() {
 
       {place && (
         <Sheet title={`${place.name} PetSmart`} onClose={() => setPlace(null)}>
-          <p style={{ fontSize: 15, lineHeight: 1.5, marginTop: 12 }}>{place.address}<br /><span style={{ color: "var(--soft)" }}>{place.when}, {MEET_HOURS}</span></p>
+          <p style={{ fontSize: 15, lineHeight: 1.5, marginTop: 12 }}>{place.address}<br /><span style={{ color: "var(--soft)" }}>{place.appointment ? `By appointment only. Message ${fosterName} to set up a time.` : `${place.when}, ${MEET_HOURS}`}</span></p>
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 8 }}>
-            <a className="btn block" href={place.google} target="_blank" rel="noreferrer">Open in Google Maps</a>
+            {place.appointment && <button className="btn block" onClick={() => { setPlace(null); user ? openMessage() : (window.location.href = loginHref); }}>Message {fosterName}</button>}
+            <a className={"btn block" + (place.appointment ? " ghost" : "")} href={place.google} target="_blank" rel="noreferrer">Open in Google Maps</a>
             <a className="btn block ghost" href={place.apple} target="_blank" rel="noreferrer">Open in Apple Maps</a>
           </div>
         </Sheet>
@@ -361,6 +362,19 @@ export default function AnimalPage() {
         </Sheet>
       )}
     </main>
+  );
+}
+
+function MeetHint({ locs, who, name }) {
+  const walkIn = locs.filter((l) => !l.appointment);
+  const appt = locs.filter((l) => l.appointment);
+  const names = (ls) => ls.map((l) => l.name).join(" & ");
+  return (
+    <p className="hint" style={{ marginTop: 10, lineHeight: 1.5 }}>
+      {walkIn.length > 0 && <>{names(walkIn)}: weekends, {MEET_HOURS}. </>}
+      {appt.length > 0 && <>{names(appt)}: by appointment. </>}
+      Message {who} {appt.length && !walkIn.length ? "to set up a time" : `to check ${name} will be there`}.
+    </p>
   );
 }
 

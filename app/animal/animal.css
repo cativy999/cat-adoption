@@ -59,7 +59,7 @@
 .a-id:active { transform: scale(.96); }
 .a-id span { white-space: nowrap; }
 .meet-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
-.locbtns { display: flex; gap: 8px; flex-wrap: nowrap; }
+.locbtns { display: flex; gap: 8px; flex-wrap: wrap; }
 .pslogo { height: 26px; width: auto; margin-right: 4px; }
 .locbtn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 50px; border: 1px solid var(--line2); font-size: 14px; font-weight: 600; }
 .locbtn:hover { border-color: #000; }

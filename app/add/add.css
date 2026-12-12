@@ -1,4 +1,4 @@
-.add { padding-bottom: 84px; }
+.add { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
 .add .bar { position: fixed; left: 0; right: 0; }
 .add-form { max-width: 640px; padding-top: 8px; }
 .adding-as { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 14px; border-radius: 50px; background: var(--fill); font-size: 14px; }

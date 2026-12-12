@@ -5,14 +5,14 @@ import { useEffect, useMemo, useState } from "react";
 import Header from "@/components/Header";
 import { Avatar, Icon, Sheet, Trait } from "@/components/ui";
 import { useAuth, canAdd } from "@/lib/auth";
-import { CAT_BREEDS, CAT_COLORS, DOG_BREEDS, DOG_COLORS, MAX_PERSONALITY, PERSONALITY, STATUS, SWATCH } from "@/lib/pets";
+import { CAT_BREEDS, CAT_COLORS, DEFAULT_LOCATIONS, DOG_BREEDS, DOG_COLORS, LOCATIONS, MAX_PERSONALITY, PERSONALITY, STATUS, SWATCH } from "@/lib/pets";
 import { supabase, uploadPhoto } from "@/lib/supabase";
 import "./add.css";
 
 const MAX_PHOTOS = 6;
 const blank = {
   species: "cat", name: "", sex: "female", ageMode: "approx", ageNum: 8, ageUnit: "weeks", birthday: "",
-  breed: "", color: "", good_with: [], spayed: "yes", vaccinated: "yes", personality: [], mom_id: null, description: "", status: "available", photos: [],
+  breed: "", color: "", good_with: [], spayed: "yes", vaccinated: "yes", personality: [], mom_id: null, description: "", status: "available", photos: [], locations: DEFAULT_LOCATIONS,
 };
 
 function birthdayFrom(f) {
@@ -69,6 +69,7 @@ export default function AddAnimal() {
         ...Object.fromEntries(Object.entries(data).filter(([k]) => k in blank && data[k] != null)),
         ageMode: data.birthday && !data.birthday_approx ? "birthday" : "approx",
         birthday: data.birthday || "",
+        locations: data.locations?.length ? data.locations : DEFAULT_LOCATIONS,
         ...(data.birthday && data.birthday_approx ? approxFrom(data.birthday) : {}),
       });
     });
@@ -134,6 +135,7 @@ export default function AddAnimal() {
       species: f.species, name: f.name.trim(), sex: f.sex, birthday: birthdayFrom(f), birthday_approx: f.ageMode === "approx",
       breed: f.breed || null, color: f.color || null, good_with: f.good_with, spayed: f.spayed, vaccinated: f.vaccinated,
       description: f.description.trim() || null, personality: f.personality, status: f.status, photos: f.photos,
+      locations: f.locations.length ? f.locations : DEFAULT_LOCATIONS,
       mom_id: f.mom_id || null,
     };
     const sibRows = mine.filter((m) => siblings.includes(m.id));
@@ -142,7 +144,14 @@ export default function AddAnimal() {
     const q = editing
       ? supabase.from("animals").update(row).eq("id", editing.id).select().single()
       : supabase.from("animals").insert({ ...row, foster_id: user.id }).select().single();
-    const { data, error } = await q;
+    let { data, error } = await q;
+    // Database not updated for locations yet: save everything else.
+    if (error && /locations/.test(error.message)) {
+      delete row.locations;
+      ({ data, error } = await (editing
+        ? supabase.from("animals").update(row).eq("id", editing.id).select().single()
+        : supabase.from("animals").insert({ ...row, foster_id: user.id }).select().single()));
+    }
     setBusy(false);
     if (error) return setErr(error.message);
     if (litter && siblings.length) await supabase.from("animals").update({ litter_id: litter }).in("id", siblings);
@@ -346,6 +355,22 @@ export default function AddAnimal() {
           <span className="lbl">About {f.name.trim() || (isDog ? "this dog" : "this cat")}</span>
           <textarea className="inp" value={f.description} onChange={(e) => set("description", e.target.value)} maxLength={1500} placeholder="Personality, favorite toys, what kind of home would suit them…" />
         </label>
+
+        <div className="field">
+          <span className="lbl">Where to meet<span className="opt">Pick all that apply</span></span>
+          <div className="seg">
+            {LOCATIONS.map((l) => {
+              const on = f.locations.includes(l.key);
+              return (
+                <button type="button" key={l.key} className={"chip" + (on ? " on" : "")} aria-pressed={on}
+                  onClick={() => set("locations", on ? f.locations.filter((x) => x !== l.key) : [...f.locations, l.key])}>
+                  {l.name}{l.appointment && <span style={{ fontWeight: 400, opacity: 0.7 }}>· appt</span>}
+                </button>
+              );
+            })}
+          </div>
+          {f.locations.includes("torrance") && <div className="hint">Torrance is by appointment. People will message you to set up a time.</div>}
+        </div>
 
         <div className="field">
           <span className="lbl">Status</span>
