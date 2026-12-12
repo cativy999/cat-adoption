@@ -123,6 +123,9 @@ alter table public.animals add column if not exists litter_id uuid;
 create index if not exists animals_litter on public.animals(litter_id);
 create index if not exists animals_mom on public.animals(mom_id);
 
+-- Meeting locations (added later; safe to run again)
+alter table public.animals add column if not exists locations text[] not null default '{}';
+
 -- Personality chips (added later; safe to run again)
 alter table public.animals add column if not exists personality text[] not null default '{}';
 
