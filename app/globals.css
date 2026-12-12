@@ -135,3 +135,7 @@ textarea.inp { height: auto; min-height: 110px; padding: 12px 14px; resize: vert
 .adopted-tag { position: absolute; right: 8px; bottom: 8px; padding: 4px 10px; border-radius: 50px; background: #fde8ef; color: #c82014; font-size: 12px; font-weight: 700; }
 .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 80; background: #000; color: #fff; padding: 12px 18px; border-radius: 50px; font-size: 14px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.2); animation: toast 3.2s ease forwards; white-space: nowrap; }
 @keyframes toast { 0% { opacity: 0; transform: translate(-50%, 10px); } 10%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 6px); } }
+
+/* Small heart + view counts on listing cards */
+.pcard .counts { position: absolute; left: 8px; bottom: 8px; display: inline-flex; gap: 8px; padding: 4px 9px; border-radius: 50px; background: rgba(255,255,255,.92); color: #333; font-size: 12px; font-weight: 600; }
+.pcard .counts > span { display: inline-flex; align-items: center; gap: 3px; }

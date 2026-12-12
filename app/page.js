@@ -10,12 +10,14 @@ import "./home.css";
 
 const COPIES = 5;
 const STEP = 218; // 286 card - 2*34 overlap
-const LOOP = Array.from({ length: COPIES * 3 }, (_, i) => ({ ...CATEGORIES[i % 3], key: i }));
+const N = CATEGORIES.length;
+const START = N * 2; // middle copy, so you can swipe either way
+const LOOP = Array.from({ length: COPIES * N }, (_, i) => ({ ...CATEGORIES[i % N], key: i }));
 
 export default function Home() {
   const router = useRouter();
   const rail = useRef(null);
-  const [idx, setIdx] = useState(6);
+  const [idx, setIdx] = useState(START);
   const [counts, setCounts] = useState({});
   const [updated, setUpdated] = useState(null);
   const [walking, setWalking] = useState(null);
@@ -44,7 +46,7 @@ export default function Home() {
 
   useEffect(() => {
     const el = rail.current;
-    if (el) el.scrollLeft = 6 * STEP;
+    if (el) el.scrollLeft = START * STEP;
   }, []);
 
   function onScroll() {
@@ -54,8 +56,8 @@ export default function Home() {
     clearTimeout(onScroll.t);
     onScroll.t = setTimeout(() => {
       const j = Math.round(el.scrollLeft / STEP);
-      if (j < 3 || j > COPIES * 3 - 4) {
-        const k = j < 3 ? j + 6 : j - 6;
+      if (j < N || j > COPIES * N - N - 1) {
+        const k = j < N ? j + START : j - START;
         el.style.scrollSnapType = "none";
         el.scrollLeft = k * STEP;
         el.style.scrollSnapType = "";
@@ -107,12 +109,12 @@ export default function Home() {
         ))}
       </div>
       <div className="dots" aria-hidden="true">
-        {CATEGORIES.map((c, i) => <span key={c.slug} className={idx % 3 === i ? "on" : ""} />)}
+        {CATEGORIES.map((c, i) => <span key={c.slug} className={idx % N === i ? "on" : ""} />)}
       </div>
 
       <div className="fan">
         {CATEGORIES.map((c, i) => (
-          <Card key={c.slug} n={counts[c.slug]} c={c} cls={i === 0 ? "left" : i === 2 ? "right" : "on"} onClick={() => go(c)} />
+          <Card key={c.slug} n={counts[c.slug]} c={c} cls={i === 0 ? "left" : i === N - 1 ? "right" : "on"} onClick={() => go(c)} />
         ))}
       </div>
 
