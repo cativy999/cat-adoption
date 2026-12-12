@@ -99,3 +99,4 @@
 .qr-id { margin-top: 2px; font-size: 15px; font-weight: 700; color: var(--soft); letter-spacing: 0.04em; }
 .qr-hint { margin: 12px 0 16px; font-size: 13px; color: var(--soft); }
 .views { display: inline-flex; align-items: center; gap: 4px; color: var(--soft); font-size: 13px; }
+.a-sub { display: flex; align-items: center; gap: 10px; margin-top: 8px; }

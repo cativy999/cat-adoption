@@ -216,7 +216,12 @@ export default function AnimalPage() {
           <div className="a-title">
             <div>
               <h1>{a.name}</h1>
-              {a.status !== "adopted" && <div style={{ marginTop: 8 }}><StatusChip status={a.status} /></div>}
+              {(a.status !== "adopted" || views > 0) && (
+                <div className="a-sub">
+                  {a.status !== "adopted" && <StatusChip status={a.status} />}
+                  {views > 0 && <span className="views" title={`${views} views`}>{EYE(14)}{views.toLocaleString()} views</span>}
+                </div>
+              )}
             </div>
             <div className="a-idwrap">
             <button className="qr-btn" onClick={() => setQr(true)} aria-label={`Show QR code for ${a.name}`}>{QR_ICON(20)}</button>
@@ -226,12 +231,13 @@ export default function AnimalPage() {
             </div>
           </div>
           <div className="a-foster">
-            <Link href={`/foster/${a.foster_id}`} style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-              <Avatar src={a.foster?.photo_url} name={fosterName} size={28} />
-              <span>Fostered by <b style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>{fosterName}</b></span>
+            <Link href={`/foster/${a.foster_id}`} style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+              <Avatar src={a.foster?.photo_url} name={fosterName} size={32} />
+              <span style={{ lineHeight: 1.3 }}>
+                Fostered by <b style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>{fosterName}</b>
+                {a.created_at && <span style={{ display: "block", color: "var(--soft)", fontSize: 13 }}>Posted {dateShort(a.created_at)}</span>}
+              </span>
             </Link>
-            {a.created_at && <span style={{ color: "var(--soft)", fontSize: 13 }}>· Posted {dateShort(a.created_at)}</span>}
-            {views > 0 && <span className="views" title={`${views} views`}>· {EYE(14)}{views.toLocaleString()}</span>}
             {canEdit && <Link className="link" href={`/add?edit=${a.code}`} style={{ marginLeft: "auto", fontSize: 14 }}>Edit</Link>}
           </div>
 
