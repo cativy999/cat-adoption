@@ -16,7 +16,10 @@
 .pol.right { transform: rotate(7deg) scale(.86) translateY(14px); }
 .pol.on { z-index: 3; filter: none; opacity: 1; transform: none; animation: bob 1.6s ease-in-out .4s infinite; border-color: var(--line2); }
 .pol.press { animation: none; transform: scale(.95); }
-@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-9px) rotate(1deg); } }
+/* The float uses translate/rotate (not transform) so it layers on top of the tilt
+   transition instead of snapping it, and it starts from rest so there's no jump. */
+@keyframes bob { 0%, 100% { translate: 0 0; rotate: 0deg; } 25% { rotate: -1deg; } 50% { translate: 0 -9px; rotate: 0deg; } 75% { rotate: 1deg; } }
+.rail.jump .pol { transition: none; animation: none; }
 .dots { display: flex; justify-content: center; gap: 8px; }
 .dots span { width: 6px; height: 6px; border-radius: 3px; background: var(--line2); transition: width .3s ease, background .3s ease; }
 .dots span.on { width: 18px; background: #000; }

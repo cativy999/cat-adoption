@@ -58,10 +58,12 @@ export default function Home() {
       const j = Math.round(el.scrollLeft / STEP);
       if (j < N || j > COPIES * N - N - 1) {
         const k = j < N ? j + START : j - START;
+        el.classList.add("jump"); // swap to the matching copy without any visible motion
         el.style.scrollSnapType = "none";
         el.scrollLeft = k * STEP;
         el.style.scrollSnapType = "";
         setIdx(k);
+        setTimeout(() => el.classList.remove("jump"), 60);
       }
     }, 140);
   }
