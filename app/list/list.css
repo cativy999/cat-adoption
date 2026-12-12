@@ -31,4 +31,4 @@
 .grid { animation: gridIn .45s ease; }
 @keyframes gridIn { from { opacity: .35; } }
 @media (min-width: 900px) { .cat-switch { padding-top: 32px; gap: 28px; } .cat-switch button { font-size: 36px; } }
-.empty-pixel { display: block; width: 140px; height: auto; margin: 0 auto 20px; image-rendering: pixelated; }
+.empty-pixel { display: block; width: 98px; height: auto; margin: 0 auto 20px; image-rendering: pixelated; }
