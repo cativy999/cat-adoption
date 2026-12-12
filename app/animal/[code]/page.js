@@ -99,14 +99,16 @@ export default function AnimalPage() {
     });
   }, [a, user]);
 
-  // Count one view per pet per browser tab session, then show the total.
+  // Count each visitor once per pet (the database ignores repeat visits and fosters).
   useEffect(() => {
     if (!a) return;
-    const key = `viewed:${a.id}`;
-    const seen = sessionStorage.getItem(key);
-    const done = ({ data }) => data != null && setViews(Number(data?.views ?? data));
-    if (seen) supabase.from("animal_stats").select("views").eq("animal_id", a.id).maybeSingle().then(done);
-    else supabase.rpc("record_view", { p_animal: a.id }).then((r) => { if (!r.error) sessionStorage.setItem(key, "1"); done(r); });
+    let id = localStorage.getItem("viewer-id");
+    if (!id) { id = crypto.randomUUID(); localStorage.setItem("viewer-id", id); }
+    const show = (n) => n != null && setViews(Number(n));
+    supabase.rpc("record_view", { p_animal: a.id, p_viewer: id }).then((r) => {
+      if (!r.error) return show(r.data);
+      supabase.from("animal_stats").select("views").eq("animal_id", a.id).maybeSingle().then(({ data }) => show(data?.views));
+    });
   }, [a]);
 
   if (a === undefined) return <main><Header back="/" /><div className="empty">Loading…</div></main>;
