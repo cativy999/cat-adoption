@@ -7,7 +7,7 @@ import AnimalCard from "@/components/AnimalCard";
 import { Icon, Sheet } from "@/components/ui";
 import Logo from "@/components/Logo";
 import { useAuth } from "@/lib/auth";
-import { CATEGORIES, STATUS, SWATCH } from "@/lib/pets";
+import { CATEGORIES, SLUG_ALIASES, loadAnimals, STATUS, SWATCH } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
 import "../list.css";
 
@@ -26,7 +26,7 @@ const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
 
 export default function List() {
   const { cat } = useParams();
-  const [idx, setIdx] = useState(Math.max(0, CATEGORIES.findIndex((c) => c.slug === cat)));
+  const [idx, setIdx] = useState(Math.max(0, CATEGORIES.findIndex((c) => c.slug === (SLUG_ALIASES[cat] || cat))));
   const category = CATEGORIES[idx];
   const touch = useRef(null);
   const { user } = useAuth();
@@ -34,14 +34,10 @@ export default function List() {
   const [f, setF] = useState(EMPTY);
   const [sheet, setSheet] = useState(false);
 
-  // Load every animal once, so switching between Kittens / Adult cats / Dogs is instant.
+  // Load every animal once, so switching between categories is instant.
   useEffect(() => {
     if (!supabase) { setEveryone([]); return; }
-    supabase
-      .from("animals")
-      .select("*, foster:profiles!animals_foster_id_fkey(name,photo_url)")
-      .order("created_at", { ascending: false })
-      .then(({ data }) => setEveryone(data || []), () => setEveryone([]));
+    loadAnimals(supabase, "*, foster:profiles!animals_foster_id_fkey(name,photo_url)", (q) => q.order("created_at", { ascending: false })).then(setEveryone, () => setEveryone([]));
   }, []);
 
   const all = useMemo(() => (everyone ? everyone.filter(category.test) : null), [everyone, category]);

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
+import QrModal, { QR_ICON } from "@/components/QrModal";
+import { EYE } from "@/components/AnimalCard";
 import { Avatar, Icon, Sheet, StatusChip, Trait } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { ageText, categoryOf, sexText, timeAgo, dateShort, ynText, LOCATIONS, MEET_HOURS, SWATCH } from "@/lib/pets";
@@ -48,10 +50,13 @@ export default function AnimalPage() {
   const [liked, setLiked] = useState(false);
   const [burst, setBurst] = useState(0);
   const [place, setPlace] = useState(null);
+  const [qr, setQr] = useState(false);
+  const [views, setViews] = useState(null);
   const [toast, setToast] = useState("");
   useEffect(() => { const t = sessionStorage.getItem("toast"); if (t) { setToast(t); sessionStorage.removeItem("toast"); } }, []);
   const [family, setFamily] = useState({ mom: null, siblings: [], babies: [] });
   const lastTap = useRef(0);
+  const closeQr = useCallback(() => setQr(false), []);
   const gal = useRef(null);
 
   useEffect(() => {
@@ -93,6 +98,16 @@ export default function AnimalPage() {
       setLiked(Boolean(user && data?.some((r) => r.user_id === user.id)));
     });
   }, [a, user]);
+
+  // Count one view per pet per browser tab session, then show the total.
+  useEffect(() => {
+    if (!a) return;
+    const key = `viewed:${a.id}`;
+    const seen = sessionStorage.getItem(key);
+    const done = ({ data }) => data != null && setViews(Number(data?.views ?? data));
+    if (seen) supabase.from("animal_stats").select("views").eq("animal_id", a.id).maybeSingle().then(done);
+    else supabase.rpc("record_view", { p_animal: a.id }).then((r) => { if (!r.error) sessionStorage.setItem(key, "1"); done(r); });
+  }, [a]);
 
   if (a === undefined) return <main><Header back="/" /><div className="empty">Loading…</div></main>;
   if (a === null)
@@ -203,9 +218,12 @@ export default function AnimalPage() {
               <h1>{a.name}</h1>
               {a.status !== "adopted" && <div style={{ marginTop: 8 }}><StatusChip status={a.status} /></div>}
             </div>
+            <div className="a-idwrap">
+            <button className="qr-btn" onClick={() => setQr(true)} aria-label={`Show QR code for ${a.name}`}>{QR_ICON(20)}</button>
             <button className="a-id" onClick={async () => { try { await navigator.clipboard.writeText(a.code); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch {} }} aria-label={`Copy pet ID ${a.code}`}>
               <span>{copied ? "Copied!" : "ID · tap to copy"}</span>{a.code}
             </button>
+            </div>
           </div>
           <div className="a-foster">
             <Link href={`/foster/${a.foster_id}`} style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
@@ -213,6 +231,7 @@ export default function AnimalPage() {
               <span>Fostered by <b style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>{fosterName}</b></span>
             </Link>
             {a.created_at && <span style={{ color: "var(--soft)", fontSize: 13 }}>· Posted {dateShort(a.created_at)}</span>}
+            {views > 0 && <span className="views" title={`${views} views`}>· {EYE(14)}{views.toLocaleString()}</span>}
             {canEdit && <Link className="link" href={`/add?edit=${a.code}`} style={{ marginLeft: "auto", fontSize: 14 }}>Edit</Link>}
           </div>
 
@@ -308,6 +327,8 @@ export default function AnimalPage() {
       </div>
 
       {toast && <div className="toast" role="status">{toast}</div>}
+
+      {qr && <QrModal name={a.name} code={a.code} onClose={closeQr} />}
 
       {place && (
         <Sheet title={`${place.name} PetSmart`} onClose={() => setPlace(null)}>

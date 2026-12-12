@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import AnimalCard from "@/components/AnimalCard";
 import { Avatar, Sheet } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
+import { loadAnimals } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
 import "../../list/list.css";
 
@@ -19,12 +20,7 @@ export default function FosterPage() {
   useEffect(() => {
     if (!supabase) return;
     supabase.from("profiles").select("id,name,photo_url,is_foster,is_admin").eq("id", id).maybeSingle().then(({ data }) => setP(data));
-    supabase
-      .from("animals")
-      .select("*, foster:profiles!animals_foster_id_fkey(id,name,photo_url)")
-      .eq("foster_id", id)
-      .order("created_at", { ascending: false })
-      .then(({ data }) => setAnimals(data || []));
+    loadAnimals(supabase, "*, foster:profiles!animals_foster_id_fkey(id,name,photo_url)", (q) => q.eq("foster_id", id).order("created_at", { ascending: false })).then(setAnimals);
   }, [id]);
 
   if (p === undefined) return <main><Header back="/" backOnly /><div className="empty">Loading…</div></main>;
