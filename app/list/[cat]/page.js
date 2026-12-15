@@ -49,7 +49,7 @@ export default function List() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   function onTouchStart(e) {
-    if (e.target.closest(".chips, .sheet, .cat-switch, input, textarea")) { touch.current = null; return; }
+    if (e.target.closest(".chips, .sheet, .cat-switch, .pcard .ph, input, textarea")) { touch.current = null; return; }
     const t = e.touches[0];
     touch.current = { x: t.clientX, y: t.clientY, at: Date.now() };
   }
