@@ -12,23 +12,16 @@ export const QR_ICON = (s = 20) => (
   </svg>
 );
 
-// Little pixel paw, same blocky style as the logo. "#" = filled pixel.
-const PAW_ROWS = [
-  ".##...##.",
-  ".##...##.",
-  ".........",
-  "##.....##",
-  "##.###.##",
-  "..#####..",
-  ".#######.",
-  ".#######.",
-  "..##.##..",
+// Black paw print shown between the QR code and the pet's name.
+// Toes + pad as ellipses in a 24x24 box (also drawn on the saved image).
+const PAW_SHAPES = [
+  [5, 9.2, 2.3, 3.1, -20], [9.4, 5.2, 2.4, 3.3, -8], [14.6, 5.2, 2.4, 3.3, 8], [19, 9.2, 2.3, 3.1, 20],
 ];
-const PAW_COLOR = "#e0245e";
-const PAW_PX = PAW_ROWS.flatMap((r, y) => [...r].map((c, x) => (c === "#" ? [x, y] : null)).filter(Boolean));
-export const PixelPaw = ({ size = 18 }) => (
-  <svg width={size} height={size} viewBox="0 0 9 9" shapeRendering="crispEdges" aria-hidden="true">
-    {PAW_PX.map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={PAW_COLOR} />)}
+const PAW_PAD = "M12 11.2c-3.4 0-7.2 4.6-7.2 7.6 0 2 1.5 2.9 3.2 2.9 1.6 0 2.6-.9 4-.9s2.4.9 4 .9c1.7 0 3.2-.9 3.2-2.9 0-3-3.8-7.6-7.2-7.6z";
+export const Paw = ({ size = 28 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="#111" aria-hidden="true">
+    {PAW_SHAPES.map(([cx, cy, rx, ry, r]) => <ellipse key={cx} cx={cx} cy={cy} rx={rx} ry={ry} transform={`rotate(${r} ${cx} ${cy})`} />)}
+    <path d={PAW_PAD} />
   </svg>
 );
 
@@ -57,7 +50,7 @@ export default function QrModal({ name, code, onClose }) {
     const W = 720, pad = 60, qr = W - pad * 2;
     const c = document.createElement("canvas");
     c.width = W;
-    c.height = pad + qr + 190;
+    c.height = pad + qr + 225;
     const g = c.getContext("2d");
     g.fillStyle = "#fff";
     g.fillRect(0, 0, c.width, c.height);
@@ -68,19 +61,18 @@ export default function QrModal({ name, code, onClose }) {
     g.fillStyle = "#000";
     g.textAlign = "center";
     g.font = "700 56px system-ui, -apple-system, sans-serif";
-    // Name with the pixel paw right after it, centered together.
-    const paw = 36, gap = 14, nameY = pad + qr + 80;
-    const nameW = Math.min(g.measureText(name).width, W - pad * 2 - paw - gap);
-    const left = (W - (nameW + gap + paw)) / 2;
-    g.textAlign = "left";
-    g.fillText(name, left, nameY, nameW);
-    const cell = paw / 9, top = nameY - 40;
-    g.fillStyle = PAW_COLOR;
-    PAW_PX.forEach(([x, y]) => g.fillRect(Math.round(left + nameW + gap + x * cell), Math.round(top + y * cell), Math.ceil(cell), Math.ceil(cell)));
-    g.textAlign = "center";
+    // Paw centered under the QR code, then the name.
+    const P = 44, px = (W - P) / 2, py = pad + qr + 14, k = P / 24;
+    g.fillStyle = "#111";
+    g.save(); g.translate(px, py); g.scale(k, k);
+    PAW_SHAPES.forEach(([cx, cy, rx, ry, r]) => { g.beginPath(); g.ellipse(cx, cy, rx, ry, (r * Math.PI) / 180, 0, Math.PI * 2); g.fill(); });
+    g.fill(new Path2D(PAW_PAD));
+    g.restore();
+    g.fillStyle = "#000";
+    g.fillText(name, W / 2, pad + qr + 120, W - pad * 2);
     g.fillStyle = "#555";
     g.font = "600 36px system-ui, -apple-system, sans-serif";
-    g.fillText(`ID · ${code}`, W / 2, pad + qr + 135);
+    g.fillText(`ID · ${code}`, W / 2, pad + qr + 172);
     const a = document.createElement("a");
     a.href = c.toDataURL("image/png");
     a.download = `${name}-${code}-qr.png`.replace(/\s+/g, "-");
@@ -92,7 +84,8 @@ export default function QrModal({ name, code, onClose }) {
       <div className="qr-card" role="dialog" aria-modal="true" aria-label={`QR code for ${name}`} onClick={(e) => e.stopPropagation()}>
         <button className="icon qr-x" onClick={onClose} aria-label="Close">{Icon.close()}</button>
         <div className="qr-img">{src ? <img src={src} alt={`QR code linking to ${name}'s page`} /> : null}</div>
-        <div className="qr-name">{name}<PixelPaw size={18} /></div>
+        <div className="qr-paw"><Paw size={28} /></div>
+        <div className="qr-name">{name}</div>
         <div className="qr-id">ID · {code}</div>
         <p className="qr-hint">Scan with a phone camera to open {name}&apos;s page.</p>
         <button className="btn soft block" onClick={save}>Save image</button>
