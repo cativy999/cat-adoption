@@ -114,7 +114,7 @@ export default function List() {
           <div style={{ flex: 1, minWidth: 0 }}>
             {all && shown.length === 0 && homed.length === 0 && (
               <div className="empty">
-                {category.species === "dog" && <img className="empty-pixel" src="/img/pixel-dog.svg" alt="" />}
+                <img className={"empty-pixel " + category.species} src={`/img/pixel-${category.species}.svg`} alt="" />
                 {all.length === 0 ? (
                   <>No {category.name.toLowerCase()} right now.<br />Check back soon!</>
                 ) : (
