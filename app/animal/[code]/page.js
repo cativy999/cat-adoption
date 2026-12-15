@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
-import QrModal, { QR_ICON } from "@/components/QrModal";
+import QrModal, { QR_ICON, SITE } from "@/components/QrModal";
 import { EYE } from "@/components/AnimalCard";
 import { Avatar, Icon, Sheet, StatusChip, Trait } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
@@ -363,10 +363,10 @@ export default function AnimalPage() {
           {contact.phone && usesCoordinator(a.foster_id) && <p className="hint" style={{ marginTop: 8 }}>The number below is for {COORDINATOR.name}, {COORDINATOR.role}.</p>}
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 8 }}>
             {contact.phone && (
-              <a className="btn block" href={`sms:${contact.phone}?&body=${encodeURIComponent(`Hi ${usesCoordinator(a.foster_id) ? COORDINATOR.name : fosterName}! I'm interested in ${a.name} (${a.code}).${apptLocs.length && apptLocs.length === locationsOf(a).length ? ` Could we set up a time at ${apptLocs[0].name}?` : ""}`)}`}>Text {contact.phone}</a>
+              <a className="btn block" href={`sms:${contact.phone}?&body=${encodeURIComponent(`Hi ${usesCoordinator(a.foster_id) ? COORDINATOR.name : fosterName}! I'm interested in ${a.name} (${a.code}).${apptLocs.length && apptLocs.length === locationsOf(a).length ? ` Could we set up a time at ${apptLocs[0].name}?` : ""}\n${SITE}/animal/${a.code}`)}`}>Text {contact.phone}</a>
             )}
             {contact.email && (
-              <a className={"btn block" + (contact.phone ? " ghost" : "")} href={`mailto:${contact.email}?subject=${encodeURIComponent(`About ${a.name} (${a.code})`)}`}>Email {contact.email}</a>
+              <a className={"btn block" + (contact.phone ? " ghost" : "")} href={`mailto:${contact.email}?subject=${encodeURIComponent(`About ${a.name} (${a.code})`)}&body=${encodeURIComponent(`${SITE}/animal/${a.code}`)}`}>Email {contact.email}</a>
             )}
             {!contact.phone && !contact.email && <div className="hint">This foster hasn&apos;t added contact details yet. Leave a comment below instead.</div>}
           </div>
