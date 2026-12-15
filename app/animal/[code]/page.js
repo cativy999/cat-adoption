@@ -241,7 +241,7 @@ export default function AnimalPage() {
                 {a.created_at && <span style={{ display: "block", color: "var(--soft)", fontSize: 13 }}>Posted {dateShort(a.created_at)}</span>}
               </span>
             </Link>
-            {canEdit && <Link className="link" href={`/add?edit=${a.code}`} style={{ marginLeft: "auto", fontSize: 14 }}>Edit</Link>}
+            {canEdit && <Link className="link" href={`/add?edit=${a.code}&from=animal`} style={{ marginLeft: "auto", fontSize: 14 }}>Edit</Link>}
           </div>
 
           <dl className="facts">
