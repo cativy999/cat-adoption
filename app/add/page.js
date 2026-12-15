@@ -158,14 +158,18 @@ export default function AddAnimal() {
     const dropped = prevSiblings.filter((id) => !siblings.includes(id));
     if (dropped.length) await supabase.from("animals").update({ litter_id: null }).in("id", dropped);
     sessionStorage.setItem("toast", editing ? `${data.name} saved` : `${data.name} is posted · ID ${data.code}`);
-    router.push(`/animal/${data.code}`);
+    // Saving shouldn't leave the form in the back history: Back from the
+    // profile should go where the person was before (listing, My animals…).
+    const fromProfile = editing && new URLSearchParams(window.location.search).get("from") === "animal";
+    if (fromProfile && window.history.length > 1) router.back();
+    else router.replace(`/animal/${data.code}`);
   }
 
   async function remove() {
     if (!editing || !window.confirm(`Delete ${editing.name}? This can't be undone.`)) return;
     const { error } = await supabase.from("animals").delete().eq("id", editing.id);
     if (error) return setErr(error.message);
-    router.push("/profile");
+    router.replace("/profile");
   }
 
   if (done)
