@@ -12,6 +12,26 @@ export const QR_ICON = (s = 20) => (
   </svg>
 );
 
+// Little pixel paw, same blocky style as the logo. "#" = filled pixel.
+const PAW_ROWS = [
+  ".##...##.",
+  ".##...##.",
+  ".........",
+  "##.....##",
+  "##.###.##",
+  "..#####..",
+  ".#######.",
+  ".#######.",
+  "..##.##..",
+];
+const PAW_COLOR = "#e0245e";
+const PAW_PX = PAW_ROWS.flatMap((r, y) => [...r].map((c, x) => (c === "#" ? [x, y] : null)).filter(Boolean));
+export const PixelPaw = ({ size = 18 }) => (
+  <svg width={size} height={size} viewBox="0 0 9 9" shapeRendering="crispEdges" aria-hidden="true">
+    {PAW_PX.map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={PAW_COLOR} />)}
+  </svg>
+);
+
 export const SITE = "https://cat-adoption-petsmart.vercel.app";
 const OPTS = { errorCorrectionLevel: "M", margin: 2, color: { dark: "#000000", light: "#ffffff" } };
 
@@ -48,7 +68,16 @@ export default function QrModal({ name, code, onClose }) {
     g.fillStyle = "#000";
     g.textAlign = "center";
     g.font = "700 56px system-ui, -apple-system, sans-serif";
-    g.fillText(name, W / 2, pad + qr + 80, W - pad * 2);
+    // Name with the pixel paw right after it, centered together.
+    const paw = 36, gap = 14, nameY = pad + qr + 80;
+    const nameW = Math.min(g.measureText(name).width, W - pad * 2 - paw - gap);
+    const left = (W - (nameW + gap + paw)) / 2;
+    g.textAlign = "left";
+    g.fillText(name, left, nameY, nameW);
+    const cell = paw / 9, top = nameY - 40;
+    g.fillStyle = PAW_COLOR;
+    PAW_PX.forEach(([x, y]) => g.fillRect(Math.round(left + nameW + gap + x * cell), Math.round(top + y * cell), Math.ceil(cell), Math.ceil(cell)));
+    g.textAlign = "center";
     g.fillStyle = "#555";
     g.font = "600 36px system-ui, -apple-system, sans-serif";
     g.fillText(`ID · ${code}`, W / 2, pad + qr + 135);
@@ -63,7 +92,7 @@ export default function QrModal({ name, code, onClose }) {
       <div className="qr-card" role="dialog" aria-modal="true" aria-label={`QR code for ${name}`} onClick={(e) => e.stopPropagation()}>
         <button className="icon qr-x" onClick={onClose} aria-label="Close">{Icon.close()}</button>
         <div className="qr-img">{src ? <img src={src} alt={`QR code linking to ${name}'s page`} /> : null}</div>
-        <div className="qr-name">{name}</div>
+        <div className="qr-name">{name}<PixelPaw size={18} /></div>
         <div className="qr-id">ID · {code}</div>
         <p className="qr-hint">Scan with a phone camera to open {name}&apos;s page.</p>
         <button className="btn soft block" onClick={save}>Save image</button>
