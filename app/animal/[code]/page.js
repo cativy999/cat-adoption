@@ -9,6 +9,7 @@ import { Avatar, Icon, Sheet, StatusChip, Trait } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { ageText, categoryOf, sexText, timeAgo, dateShort, ynText, locationsOf, MEET_HOURS, SWATCH } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
+import { COORDINATOR, usesCoordinator } from "@/lib/coordinator";
 import "../animal.css";
 
 const NAV = (
@@ -359,9 +360,10 @@ export default function AnimalPage() {
               <span>{apptLocs.map((l) => l.name).join(" & ")} is by appointment only.</span>
             </div>
           )}
+          {contact.phone && usesCoordinator(a.foster_id) && <p className="hint" style={{ marginTop: 8 }}>The number below is for {COORDINATOR.name}, {COORDINATOR.role}.</p>}
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 8 }}>
             {contact.phone && (
-              <a className="btn block" href={`sms:${contact.phone}?&body=${encodeURIComponent(`Hi ${fosterName}! I'm interested in ${a.name} (${a.code}).${apptLocs.length && apptLocs.length === locationsOf(a).length ? ` Could we set up a time at ${apptLocs[0].name}?` : ""}`)}`}>Text {contact.phone}</a>
+              <a className="btn block" href={`sms:${contact.phone}?&body=${encodeURIComponent(`Hi ${usesCoordinator(a.foster_id) ? COORDINATOR.name : fosterName}! I'm interested in ${a.name} (${a.code}).${apptLocs.length && apptLocs.length === locationsOf(a).length ? ` Could we set up a time at ${apptLocs[0].name}?` : ""}`)}`}>Text {contact.phone}</a>
             )}
             {contact.email && (
               <a className={"btn block" + (contact.phone ? " ghost" : "")} href={`mailto:${contact.email}?subject=${encodeURIComponent(`About ${a.name} (${a.code})`)}`}>Email {contact.email}</a>
