@@ -1,0 +1,13 @@
+import posthog from "posthog-js";
+
+// Public project token (safe to ship to the browser). Can be overridden in Vercel with NEXT_PUBLIC_POSTHOG_KEY.
+const key = process.env.NEXT_PUBLIC_POSTHOG_KEY || "phc_CTvGn5DMsn9AguKhApB7wozPECd7iiSounVT9Qbnrwjb";
+
+posthog.init(key, {
+  api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
+  defaults: "2025-05-24", // pageviews + page leaves on every client-side navigation
+  capture_pageview: "history_change",
+  autocapture: true,
+  disable_session_recording: false,
+  person_profiles: "identified_only",
+});
