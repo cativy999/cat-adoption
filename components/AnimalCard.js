@@ -44,32 +44,52 @@ export default function AnimalCard({ a, hideFoster = false }) {
   );
 }
 
-// Pets with several photos get a swipeable strip on their card. Native scroll-snap does the
-// swiping, so a swipe never counts as a tap; a plain tap still follows the card's link.
-// Desktop gets small arrows on hover. One photo (or none) renders exactly as before.
+// Pets with several photos get a photo strip on their card. A sideways swipe jumps to the
+// next or previous photo (the photo doesn't follow the finger), and a swipe never counts as a
+// tap; a plain tap still follows the card's link. Desktop gets small arrows on hover.
+// One photo (or none) renders exactly as before.
 function CardPhotos({ photos, name }) {
   const list = (photos || []).filter(Boolean);
-  const rail = useRef(null);
   const [at, setAt] = useState(0);
+  const touch = useRef(null);
+  const swiped = useRef(false);
   if (list.length < 2) return list[0] ? <img src={list[0]} alt={name} loading="lazy" /> : null;
 
-  const onScroll = () => {
-    const el = rail.current;
-    if (el) setAt(Math.round(el.scrollLeft / el.clientWidth));
-  };
+  const show = (i) => setAt(Math.max(0, Math.min(list.length - 1, i)));
   const go = (e, step) => {
     e.preventDefault();
     e.stopPropagation();
-    const el = rail.current;
-    if (el) el.scrollTo({ left: (at + step) * el.clientWidth, behavior: "smooth" });
+    show(at + step);
+  };
+  const onTouchStart = (e) => {
+    const t = e.touches[0];
+    touch.current = { x: t.clientX, y: t.clientY };
+    swiped.current = false;
+  };
+  const onTouchEnd = (e) => {
+    const s0 = touch.current;
+    touch.current = null;
+    if (!s0) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - s0.x, dy = t.clientY - s0.y;
+    if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) {
+      swiped.current = true;
+      show(dx < 0 ? at + 1 : at - 1);
+    }
+  };
+  // A swipe that ends on the card must not also open the profile.
+  const onClickCapture = (e) => {
+    if (swiped.current) { e.preventDefault(); e.stopPropagation(); swiped.current = false; }
   };
 
   return (
     <>
-      <div className="ph-rail" ref={rail} onScroll={onScroll}>
-        {list.map((src, i) => (
-          <img key={src + i} src={src} alt={i === 0 ? name : `${name}, photo ${i + 1}`} loading="lazy" draggable={false} />
-        ))}
+      <div className="ph-rail" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onClickCapture={onClickCapture}>
+        <div className="ph-track" style={{ transform: `translateX(${-at * 100}%)` }}>
+          {list.map((src, i) => (
+            <img key={src + i} src={src} alt={i === 0 ? name : `${name}, photo ${i + 1}`} loading={i === 0 ? "lazy" : "eager"} draggable={false} />
+          ))}
+        </div>
       </div>
       {at > 0 && <button type="button" className="ph-arrow prev" aria-label="Previous photo" onClick={(e) => go(e, -1)}>‹</button>}
       {at < list.length - 1 && <button type="button" className="ph-arrow next" aria-label="Next photo" onClick={(e) => go(e, 1)}>›</button>}
