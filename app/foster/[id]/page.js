@@ -8,6 +8,7 @@ import { Avatar, Sheet } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { loadAnimals } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
+import { COORDINATOR, usesCoordinator } from "@/lib/coordinator";
 import "../../list/list.css";
 
 export default function FosterPage() {
@@ -67,6 +68,7 @@ export default function FosterPage() {
 
       {contact && (
         <Sheet title={`Message ${name}`} onClose={() => setContact(null)}>
+          {contact.phone && usesCoordinator(p.id) && <p className="hint" style={{ marginTop: 12 }}>The number below is for {COORDINATOR.name}, {COORDINATOR.role}.</p>}
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 16 }}>
             {contact.phone && <a className="btn block" href={`sms:${contact.phone}`}>Text {contact.phone}</a>}
             {contact.email && <a className={"btn block" + (contact.phone ? " ghost" : "")} href={`mailto:${contact.email}?subject=${encodeURIComponent("About your foster animals")}`}>Email {contact.email}</a>}
