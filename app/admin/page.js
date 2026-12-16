@@ -51,12 +51,12 @@ export default function Admin() {
                     <Tile n={v.month} l="Last 30 days" />
                     <Tile n={v.views7d} l="Page views, 7 days" />
                   </div>
-                  <div className="bars" aria-label="Visitors per day, last 14 days">
+                  <div className="adm-bars" aria-label="Visitors per day, last 14 days">
                     {v.daily.map((d) => (
-                      <div key={d.d} className="bar-col" title={`${d.d}: ${d.visitors} visitors, ${d.views} views`}>
-                        <span className="bar-n">{d.visitors}</span>
-                        <span className="bar" style={{ height: `${(d.visitors / maxDay) * 100}%` }} />
-                        <span className="bar-d">{new Date(d.d + "T00:00:00").toLocaleDateString("en-US", { month: "numeric", day: "numeric" })}</span>
+                      <div key={d.d} className="adm-col" title={`${d.d}: ${d.visitors} visitors, ${d.views} views`}>
+                        <span className="adm-n">{d.visitors}</span>
+                        <span className="adm-bar" style={{ height: `${(d.visitors / maxDay) * 100}%` }} />
+                        <span className="adm-d">{new Date(d.d + "T00:00:00").toLocaleDateString("en-US", { month: "numeric", day: "numeric" })}</span>
                       </div>
                     ))}
                   </div>
