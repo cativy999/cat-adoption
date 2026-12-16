@@ -1,0 +1,22 @@
+.admin section { margin-top: 28px; }
+.admin h2 { font-size: 22px; margin: 0 0 12px; }
+.admin h3 { font-size: 15px; margin: 20px 0 8px; }
+.admin .note { color: var(--soft); font-size: 14px; line-height: 1.5; }
+.admin code { background: var(--fill); padding: 1px 6px; border-radius: 6px; font-size: 13px; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tiles.small { margin-top: 10px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tiles.small .tile b { font-size: 20px; }
+@media (min-width: 700px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tile { border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 2px; }
+.tile b { font-size: 28px; font-weight: 800; }
+.tile span { font-size: 13px; color: var(--soft); }
+.bars { display: flex; align-items: flex-end; gap: 4px; height: 150px; margin-top: 16px; padding-top: 18px; }
+.bar-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; min-width: 0; }
+.bar { width: 100%; max-width: 18px; background: #000; border-radius: 4px 4px 0 0; min-height: 2px; }
+.bar-n { font-size: 11px; font-weight: 600; }
+.bar-d { font-size: 10px; color: var(--soft); white-space: nowrap; }
+.admin table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.admin th { text-align: left; font-weight: 600; color: var(--soft); font-size: 12px; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); }
+.admin td { padding: 10px 8px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.admin td.num { text-align: right; font-weight: 600; }
+.admin td .sub { display: block; color: var(--soft); font-size: 12px; word-break: break-all; }
