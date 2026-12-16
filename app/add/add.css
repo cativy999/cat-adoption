@@ -39,3 +39,7 @@
 .lchip b { font-size: 12px; color: var(--soft); font-weight: 600; }
 .lchip button { all: unset; cursor: pointer; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
 .lchip button:hover { background: var(--fill); }
+.species.groups { grid-template-columns: 1fr 1fr; }
+.species.groups button { height: 56px; font-size: 15px; }
+.quick-hint { margin-top: 20px; line-height: 1.5; }
+.quick-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

@@ -10,6 +10,13 @@ import { supabase, uploadPhoto } from "@/lib/supabase";
 import "./add.css";
 
 const MAX_PHOTOS = 6;
+// Quick post: one tap picks species and a rough age, so the pet lands in the right section.
+const GROUPS = [
+  { key: "kitten", label: "Kitten", species: "cat", young: true },
+  { key: "cat", label: "Adult cat", species: "cat", young: false },
+  { key: "puppy", label: "Puppy", species: "dog", young: true },
+  { key: "dog", label: "Adult dog", species: "dog", young: false },
+];
 const blank = {
   species: "cat", name: "", sex: "female", ageMode: "approx", ageNum: 8, ageUnit: "weeks", birthday: "",
   breed: "", color: "", good_with: [], spayed: "yes", vaccinated: "yes", personality: [], mom_id: null, description: "", status: "available", photos: [], locations: DEFAULT_LOCATIONS,
@@ -43,6 +50,8 @@ export default function AddAnimal() {
   const [siblings, setSiblings] = useState([]);
   const [prevSiblings, setPrevSiblings] = useState([]);
   const [touched, setTouched] = useState(false);
+  const [group, setGroup] = useState(null); // quick-post pick: kitten | cat | puppy | dog
+  const [more, setMore] = useState(false); // new posts start short; "Add more info" opens the rest
   const [busy, setBusy] = useState(false);
   const [upBusy, setUpBusy] = useState(0);
   const [err, setErr] = useState("");
@@ -108,6 +117,16 @@ export default function AddAnimal() {
     );
 
   const nameBad = touched && !f.name.trim();
+  const groupBad = touched && !editing && !group;
+  const full = !!editing || more;
+  const pickGroup = (g) => {
+    setGroup(g.key);
+    setF((s) => ({
+      ...s, species: g.species, ageMode: "approx",
+      ageNum: g.young ? 8 : 2, ageUnit: g.young ? "weeks" : "years",
+      breed: s.species === g.species ? s.breed : "", color: s.species === g.species ? s.color : "",
+    }));
+  };
   const approxDate = birthdayFrom(f);
 
   async function addPhotos(e) {
@@ -129,6 +148,7 @@ export default function AddAnimal() {
   async function save(e) {
     e.preventDefault();
     setTouched(true);
+    if (!editing && !group) { document.getElementById("group")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     if (!f.name.trim()) { document.getElementById("name")?.focus(); return; }
     setBusy(true); setErr("");
     const row = {
@@ -138,6 +158,8 @@ export default function AddAnimal() {
       locations: f.locations.length ? f.locations : DEFAULT_LOCATIONS,
       mom_id: f.mom_id || null,
     };
+    // Posted quickly: don't claim things the foster never answered.
+    if (!full) Object.assign(row, { sex: "unknown", spayed: "unsure", vaccinated: "unsure" });
     const sibRows = mine.filter((m) => siblings.includes(m.id));
     const litter = siblings.length ? editing?.litter_id || sibRows.find((m) => m.litter_id)?.litter_id || crypto.randomUUID() : null;
     row.litter_id = litter;
@@ -230,20 +252,38 @@ export default function AddAnimal() {
           </div>
         </div>
 
-        <div className="field">
+        {!editing && (
+          <div className="field" id="group">
+            <span className="lbl">What are you posting?</span>
+            <div className="species groups">
+              {GROUPS.map((g) => (
+                <button type="button" key={g.key} className={group === g.key ? "on" : ""} aria-pressed={group === g.key} onClick={() => pickGroup(g)}>
+                  {g.species === "dog" ? Icon.dog(g.young ? 22 : 30) : Icon.cat(g.young ? 22 : 30)}{g.label}
+                </button>
+              ))}
+            </div>
+            {groupBad && <div className="err">Pick one so people find them in the right section.</div>}
+          </div>
+        )}
+
+        {editing && <div className="field">
           <span className="lbl">Species</span>
           <div className="species">
             {[["cat", "Cat", Icon.cat(30)], ["dog", "Dog", Icon.dog(30)]].map(([v, l, ic]) => (
               <button type="button" key={v} className={f.species === v ? "on" : ""} onClick={() => setF((s) => ({ ...s, species: v, breed: s.species === v ? s.breed : "", color: s.species === v ? s.color : "" }))}>{ic}{l}</button>
             ))}
           </div>
-        </div>
+        </div>}
 
         <label className="field">
           <span className="lbl">Name</span>
           <input id="name" className={"inp" + (nameBad ? " bad" : "")} value={f.name} onChange={(e) => set("name", e.target.value)} onBlur={() => setTouched(true)} maxLength={40} placeholder={isDog ? "e.g. Pepper" : "e.g. Biscuit"} />
           {nameBad && <div className="err">Add a name so people can find them.</div>}
         </label>
+
+        {!full && <p className="hint quick-hint">That&apos;s all you need to post. People can reach you with the contact info on your profile, and you can add age, personality and more any time.</p>}
+
+        {full && <>
 
         <div className="field">
           <span className="lbl">Sex</span>
@@ -385,6 +425,8 @@ export default function AddAnimal() {
           </div>
         </div>
 
+        </>}
+
         {err && <div className="err" role="alert" style={{ marginTop: 20 }}>{err}</div>}
         {editing && <button type="button" className="link" style={{ marginTop: 32, color: "var(--red)" }} onClick={remove}>Delete {editing.name}</button>}
         <div style={{ height: 40 }} />
@@ -392,7 +434,14 @@ export default function AddAnimal() {
 
       <div className="bar">
         <div style={{ maxWidth: 640, margin: "0 auto" }}>
-          <button className="btn block" form="addf" disabled={busy || upBusy > 0}>{busy ? "Saving…" : editing ? "Save changes" : isDog ? "Save dog" : "Save cat"}</button>
+          {full ? (
+            <button className="btn block" form="addf" disabled={busy || upBusy > 0}>{busy ? "Saving…" : editing ? "Save changes" : isDog ? "Save dog" : "Save cat"}</button>
+          ) : (
+            <div className="quick-btns">
+              <button type="button" className="btn block ghost" onClick={() => setMore(true)}>Add more info</button>
+              <button className="btn block" form="addf" disabled={busy || upBusy > 0}>{busy ? "Posting…" : "Post now"}</button>
+            </div>
+          )}
         </div>
       </div>
 

@@ -245,6 +245,12 @@ export default function AnimalPage() {
             {canEdit && <Link className="link" href={`/add?edit=${a.code}&from=animal`} style={{ marginLeft: "auto", fontSize: 14 }}>Edit</Link>}
           </div>
 
+          {canEdit && !a.description && !a.personality?.length && (
+            <Link href={`/add?edit=${a.code}&from=animal`} className="nudge">
+              <span><b>Add more details to get more views</b><span>Age, personality and a short story help {a.name} get adopted.</span></span>{Icon.chevron(16)}
+            </Link>
+          )}
+
           <dl className="facts">
             {facts.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
           </dl>
