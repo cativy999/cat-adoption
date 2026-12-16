@@ -10,11 +10,11 @@
 .tile { border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 2px; }
 .tile b { font-size: 28px; font-weight: 800; }
 .tile span { font-size: 13px; color: var(--soft); }
-.bars { display: flex; align-items: flex-end; gap: 4px; height: 150px; margin-top: 16px; padding-top: 18px; }
-.bar-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; min-width: 0; }
-.bar { width: 100%; max-width: 18px; background: #000; border-radius: 4px 4px 0 0; min-height: 2px; }
-.bar-n { font-size: 11px; font-weight: 600; }
-.bar-d { font-size: 10px; color: var(--soft); white-space: nowrap; }
+.adm-bars { display: flex; align-items: flex-end; gap: 4px; height: 150px; margin-top: 16px; padding-top: 18px; }
+.adm-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; min-width: 0; }
+.adm-bar { width: 100%; max-width: 18px; background: #000; border-radius: 4px 4px 0 0; min-height: 2px; }
+.adm-n { font-size: 11px; font-weight: 600; }
+.adm-d { font-size: 10px; color: var(--soft); white-space: nowrap; }
 .admin table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .admin th { text-align: left; font-weight: 600; color: var(--soft); font-size: 12px; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); }
 .admin td { padding: 10px 8px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
