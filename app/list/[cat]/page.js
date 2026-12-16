@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import AnimalCard from "@/components/AnimalCard";
 import { Icon, Sheet } from "@/components/ui";
 import Logo from "@/components/Logo";
+import { WaitlistBar, WaitlistInline } from "@/components/Waitlist";
 import { useAuth } from "@/lib/auth";
 import { CATEGORIES, SLUG_ALIASES, loadAnimals, STATUS, SWATCH } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
@@ -33,6 +34,7 @@ export default function List() {
   const [everyone, setEveryone] = useState(null);
   const [f, setF] = useState(EMPTY);
   const [sheet, setSheet] = useState(false);
+  const [toast, setToast] = useState("");
 
   // Load every animal once, so switching between categories is instant.
   useEffect(() => {
@@ -49,7 +51,7 @@ export default function List() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   function onTouchStart(e) {
-    if (e.target.closest(".chips, .sheet, .cat-switch, .pcard .ph, input, textarea")) { touch.current = null; return; }
+    if (e.target.closest(".chips, .sheet, .cat-switch, .pcard .ph, .wl-bar, .wl-inline, input, textarea")) { touch.current = null; return; }
     const t = e.touches[0];
     touch.current = { x: t.clientX, y: t.clientY, at: Date.now() };
   }
@@ -116,7 +118,7 @@ export default function List() {
               <div className="empty">
                 <img className={"empty-pixel " + category.species} src={`/img/pixel-${category.species}.svg`} alt="" />
                 {all.length === 0 ? (
-                  <>No {category.name.toLowerCase()} right now.<br />Check back soon!</>
+                  <>No {category.name.toLowerCase()} right now.<br />Check back soon!<WaitlistInline key={category.slug} slug={category.slug} onToast={setToast} /></>
                 ) : (
                   <>No {category.name.toLowerCase()} match these filters right now.<br /><button className="link" style={{ marginTop: 12 }} onClick={() => setF(EMPTY)}>Clear filters</button></>
                 )}
@@ -149,6 +151,8 @@ export default function List() {
           {panel}
         </Sheet>
       )}
+      {all && all.length > 0 && <WaitlistBar slug={category.slug} onToast={setToast} />}
+      {toast && <div className="toast" role="status" key={toast} onAnimationEnd={() => setToast("")}>{toast}</div>}
     </main>
   );
 }
