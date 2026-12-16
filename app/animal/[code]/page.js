@@ -10,6 +10,7 @@ import { useAuth } from "@/lib/auth";
 import { ageText, categoryOf, sexText, timeAgo, dateShort, ynText, locationsOf, MEET_HOURS, SWATCH } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
 import { COORDINATOR, usesCoordinator } from "@/lib/coordinator";
+import posthog from "posthog-js";
 import "../animal.css";
 
 const NAV = (
@@ -127,7 +128,11 @@ export default function AnimalPage() {
   const loginHref = `/login?next=/animal/${a.code}`;
   const apptLocs = locationsOf(a).filter((l) => l.appointment);
 
+  // Conversion tracking for the admin page: Message tap, then Text / Email tap.
+  const track = (event, extra) => { try { posthog.capture(event, { pet: a.code, species: a.species, ...extra }); } catch {} };
+
   async function openMessage() {
+    track("message_click", { logged_in: true });
     const { data } = await supabase.from("contacts").select("email,phone,prefers").eq("user_id", a.foster_id).maybeSingle();
     setContact(data || {});
   }
@@ -175,7 +180,7 @@ export default function AnimalPage() {
     user ? (
       <button className={"btn" + (wide ? " block" : "")} onClick={openMessage}>Message {fosterName}</button>
     ) : (
-      <Link className={"btn" + (wide ? " block" : "")} href={loginHref}>Message {fosterName}</Link>
+      <Link className={"btn" + (wide ? " block" : "")} href={loginHref} onClick={() => track("message_click", { logged_in: false })}>Message {fosterName}</Link>
     );
 
   return (
@@ -344,7 +349,7 @@ export default function AnimalPage() {
         <Sheet title={`${place.name} PetSmart`} onClose={() => setPlace(null)}>
           <p style={{ fontSize: 15, lineHeight: 1.5, marginTop: 12 }}>{place.address}<br /><span style={{ color: "var(--soft)" }}>{place.appointment ? `By appointment only. Message ${fosterName} to set up a time.` : `${place.when}, ${MEET_HOURS}`}</span></p>
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 8 }}>
-            {place.appointment && <button className="btn block" onClick={() => { setPlace(null); user ? openMessage() : (window.location.href = loginHref); }}>Message {fosterName}</button>}
+            {place.appointment && <button className="btn block" onClick={() => { setPlace(null); if (user) openMessage(); else { track("message_click", { logged_in: false }); window.location.href = loginHref; } }}>Message {fosterName}</button>}
             <a className={"btn block" + (place.appointment ? " ghost" : "")} href={place.google} target="_blank" rel="noreferrer">Open in Google Maps</a>
             <a className="btn block ghost" href={place.apple} target="_blank" rel="noreferrer">Open in Apple Maps</a>
           </div>
@@ -363,10 +368,10 @@ export default function AnimalPage() {
           {contact.phone && usesCoordinator(a.foster_id) && <p className="hint" style={{ marginTop: 8 }}>The number below is for {COORDINATOR.name}, {COORDINATOR.role}.</p>}
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 8 }}>
             {contact.phone && (
-              <a className="btn block" href={`sms:${contact.phone}?&body=${encodeURIComponent(`Hi ${usesCoordinator(a.foster_id) ? COORDINATOR.name : fosterName}! I'm interested in ${a.name} (${a.code}).${apptLocs.length && apptLocs.length === locationsOf(a).length ? ` Could we set up a time at ${apptLocs[0].name}?` : ""}\n${SITE}/animal/${a.code}`)}`}>Text {contact.phone}</a>
+              <a className="btn block" onClick={() => track("contact_click", { method: "text" })} href={`sms:${contact.phone}?&body=${encodeURIComponent(`Hi ${usesCoordinator(a.foster_id) ? COORDINATOR.name : fosterName}! I'm interested in ${a.name} (${a.code}).${apptLocs.length && apptLocs.length === locationsOf(a).length ? ` Could we set up a time at ${apptLocs[0].name}?` : ""}\n${SITE}/animal/${a.code}`)}`}>Text {contact.phone}</a>
             )}
             {contact.email && (
-              <a className={"btn block" + (contact.phone ? " ghost" : "")} href={`mailto:${contact.email}?subject=${encodeURIComponent(`About ${a.name} (${a.code})`)}&body=${encodeURIComponent(`${SITE}/animal/${a.code}`)}`}>Email {contact.email}</a>
+              <a className={"btn block" + (contact.phone ? " ghost" : "")} onClick={() => track("contact_click", { method: "email" })} href={`mailto:${contact.email}?subject=${encodeURIComponent(`About ${a.name} (${a.code})`)}&body=${encodeURIComponent(`${SITE}/animal/${a.code}`)}`}>Email {contact.email}</a>
             )}
             {!contact.phone && !contact.email && <div className="hint">This foster hasn&apos;t added contact details yet. Leave a comment below instead.</div>}
           </div>

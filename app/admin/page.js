@@ -27,7 +27,7 @@ export default function Admin() {
   if (loading) return <main><Header back="/" line title="Admin" /><div className="empty">Loading…</div></main>;
   if (!profile?.is_admin) return <main><Header back="/" line title="Admin" /><div className="empty">This page is for admins only.</div></main>;
 
-  const v = data?.visits, l = data?.logins, w = data?.waitlist;
+  const v = data?.visits || {}, l = data?.logins, w = data?.waitlist;
   const maxDay = Math.max(1, ...(v?.daily || []).map((d) => d.visitors));
   return (
     <main className="admin">
@@ -69,6 +69,40 @@ export default function Admin() {
                 </>
               )}
             </section>
+
+            {v.funnel && (
+              <section>
+                <h2>Conversion, last 30 days</h2>
+                <p className="note">How many visitors got all the way to contacting a foster. Each number is people, not clicks.</p>
+                <div className="funnel">
+                  {[
+                    ["Visited the site", v.funnel.visitors],
+                    ["Opened a pet's page", v.funnel.petViewers],
+                    ["Tapped Message", v.funnel.messagePeople],
+                    ["Tapped Text or Email", v.funnel.contactPeople],
+                  ].map(([label, n], i, all) => (
+                    <div key={label} className="step">
+                      <div className="step-top"><span>{label}</span><b>{n}</b></div>
+                      <div className="step-bar"><span style={{ width: `${all[0][1] ? Math.max(2, (n / all[0][1]) * 100) : 0}%` }} /></div>
+                      {i > 0 && <span className="step-pct">{all[i - 1][1] ? Math.round((n / all[i - 1][1]) * 100) : 0}% of the step before</span>}
+                    </div>
+                  ))}
+                </div>
+                <p className="note">
+                  Overall conversion: <b>{v.funnel.visitors ? ((v.funnel.contactPeople / v.funnel.visitors) * 100).toFixed(1) : 0}%</b> of visitors contacted a foster
+                  {" "}({v.byMethod?.text || 0} texts, {v.byMethod?.email || 0} emails).
+                </p>
+                {v.topPets?.length > 0 && (
+                  <>
+                    <h3>Pets people asked about</h3>
+                    <table>
+                      <thead><tr><th>Pet</th><th className="num">Message taps</th><th className="num">Text / Email</th></tr></thead>
+                      <tbody>{v.topPets.map((p) => <tr key={p.pet}><td><a href={`/animal/${p.pet}`}>{p.pet}</a></td><td className="num">{p.msg}</td><td className="num">{p.contact}</td></tr>)}</tbody>
+                    </table>
+                  </>
+                )}
+              </section>
+            )}
 
             <section>
               <h2>Logins</h2>
