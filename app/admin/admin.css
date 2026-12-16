@@ -20,3 +20,11 @@
 .admin td { padding: 10px 8px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 .admin td.num { text-align: right; font-weight: 600; }
 .admin td .sub { display: block; color: var(--soft); font-size: 12px; word-break: break-all; }
+.funnel { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
+.step-top { display: flex; justify-content: space-between; font-size: 14px; }
+.step-top b { font-size: 18px; }
+.step-bar { height: 10px; border-radius: 5px; background: var(--fill); margin-top: 4px; overflow: hidden; }
+.step-bar span { display: block; height: 100%; background: #000; border-radius: 5px; }
+.step-pct { font-size: 12px; color: var(--soft); }
+.admin th.num { text-align: right; }
+.admin td a { text-decoration: underline; text-underline-offset: 3px; }

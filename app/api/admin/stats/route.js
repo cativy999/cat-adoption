@@ -76,18 +76,34 @@ async function visitStats() {
     return (await r.json()).results;
   };
   try {
-    const [[totals], daily, pages, wl] = await Promise.all([
+    // Older clicks were only autocaptured, so match the button text too.
+    const MSG = `(event = 'message_click' or (event = '$autocapture' and properties.$el_text like 'Message %'))`;
+    const CONTACT = `(event = 'contact_click' or (event = '$autocapture' and (properties.$el_text like 'Text %' or properties.$el_text like 'Email %')))`;
+    const [[totals], daily, pages, wl, [funnel], byMethod, topPets] = await Promise.all([
       q(`select uniqIf(distinct_id, timestamp > now() - interval 1 day), uniqIf(distinct_id, timestamp > now() - interval 7 day), uniq(distinct_id), countIf(timestamp > now() - interval 7 day)
          from events where event = '$pageview' and timestamp > now() - interval 30 day`),
       q(`select toDate(timestamp) as d, uniq(distinct_id), count() from events where event = '$pageview' and timestamp > now() - interval 14 day group by d order by d`),
       q(`select properties.$pathname as p, count() as n from events where event = '$pageview' and timestamp > now() - interval 7 day group by p order by n desc limit 10`),
       q(`select event, count() from events where event in ('waitlist_open', 'waitlist_join', 'waitlist_dismiss') and timestamp > now() - interval 30 day group by event`),
+      q(`select uniqIf(distinct_id, event = '$pageview'),
+                uniqIf(distinct_id, event = '$pageview' and properties.$pathname like '/animal/%'),
+                uniqIf(distinct_id, ${MSG}), countIf(${MSG}),
+                uniqIf(distinct_id, ${CONTACT}), countIf(${CONTACT})
+         from events where timestamp > now() - interval 30 day`),
+      q(`select if(event = 'contact_click', properties.method, if(properties.$el_text like 'Text %', 'text', 'email')) as m, count()
+         from events where timestamp > now() - interval 30 day and ${CONTACT} group by m`),
+      q(`select replaceOne(properties.$pathname, '/animal/', '') as pet, countIf(${MSG}) as msg, countIf(${CONTACT}) as contact
+         from events where timestamp > now() - interval 30 day and properties.$pathname like '/animal/%' and (${MSG} or ${CONTACT})
+         group by pet order by contact desc, msg desc limit 10`),
     ]);
     return {
       today: totals[0], week: totals[1], month: totals[2], views7d: totals[3],
       daily: daily.map(([d, visitors, views]) => ({ d, visitors, views })),
       pages: pages.map(([p, n]) => ({ p, n })),
       waitlistEvents: Object.fromEntries(wl),
+      funnel: { visitors: funnel[0], petViewers: funnel[1], messagePeople: funnel[2], messageTaps: funnel[3], contactPeople: funnel[4], contactTaps: funnel[5] },
+      byMethod: Object.fromEntries(byMethod),
+      topPets: topPets.map(([pet, msg, contact]) => ({ pet, msg, contact })),
     };
   } catch (e) {
     return { error: e.message };
