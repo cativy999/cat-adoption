@@ -109,6 +109,7 @@ export default function Header({ back, line = false, title, backOnly = false }) 
             <Link href="/list/puppies">Puppies</Link>
             <Link href="/list/dogs">Dogs</Link>
             {user && <Link href="/profile">{canAdd(profile) ? "My animals & profile" : "My profile"}</Link>}
+            {profile?.is_admin && <Link href="/admin">Admin</Link>}
             {user && (
               <button onClick={logout} style={{ fontSize: 16, color: "var(--soft)", fontWeight: 500, borderBottom: 0 }}>Log out</button>
             )}
