@@ -12,6 +12,8 @@ const COPIES = 5;
 const STEP = 218; // 286 card - 2*34 overlap
 const N = CATEGORIES.length;
 const START = N * 2; // middle copy, so you can swipe either way
+// Desktop fan order: Kittens sit in the middle, since there are usually the most.
+const FAN = ["cats", "kittens", "puppies", "dogs"].map((s) => CATEGORIES.find((c) => c.slug === s));
 const LOOP = Array.from({ length: COPIES * N }, (_, i) => ({ ...CATEGORIES[i % N], key: i }));
 
 export default function Home() {
@@ -115,7 +117,7 @@ export default function Home() {
       </div>
 
       <div className="fan">
-        {CATEGORIES.map((c, i) => (
+        {FAN.map((c, i) => (
           <Card key={c.slug} n={counts[c.slug]} c={c} cls={i === 0 ? "left" : i === N - 1 ? "right" : "on"} onClick={() => go(c)} />
         ))}
       </div>
