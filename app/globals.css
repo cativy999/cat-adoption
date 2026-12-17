@@ -154,3 +154,17 @@ textarea.inp { height: auto; min-height: 110px; padding: 12px 14px; resize: vert
 /* Small heart + view counts on listing cards */
 .pcard .counts { position: absolute; left: 8px; bottom: 8px; display: inline-flex; gap: 8px; padding: 4px 9px; border-radius: 50px; background: rgba(255,255,255,.92); color: #333; font-size: 12px; font-weight: 600; }
 .pcard .counts > span { display: inline-flex; align-items: center; gap: 3px; }
+
+/* QR code pop-up (pet pages and the menu) */
+.qr-scrim { align-items: center; padding: 24px; z-index: 80; }
+.qr-card { position: relative; width: 100%; max-width: 340px; background: #fff; border-radius: 20px; padding: 28px 24px 22px; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.25); animation: qrIn .22s cubic-bezier(.2,.8,.2,1); }
+.qr-x { position: absolute; top: 6px; right: 6px; }
+.qr-img { width: 220px; height: 220px; margin: 8px auto 0; }
+.qr-img img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.qr-paw { display: flex; justify-content: center; margin-top: 10px; }
+.qr-name { margin-top: 6px; font-size: 24px; font-weight: 700; letter-spacing: -0.01em; }
+.qr-id { margin-top: 2px; font-size: 15px; font-weight: 700; color: var(--soft); letter-spacing: 0.04em; }
+.qr-hint { margin: 12px 0 16px; font-size: 13px; color: var(--soft); }
+.menu-share { display: flex; gap: 10px; }
+.menu-share .btn:first-child { flex: 1; }
+.menu-share .qr-open { width: 56px; height: auto; align-self: stretch; padding: 0; flex: none; }

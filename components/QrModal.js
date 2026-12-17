@@ -29,12 +29,12 @@ export const SITE = "https://cat-adoption-petsmart.vercel.app";
 const OPTS = { errorCorrectionLevel: "M", margin: 2, color: { dark: "#000000", light: "#ffffff" } };
 
 // Pop-up with the pet's QR code, name and ID. Tap outside or × to close.
-export default function QrModal({ name, code, onClose }) {
+export default function QrModal({ name, code, url: siteUrl, hint, onClose }) {
   useScrollLock(true);
   const [src, setSrc] = useState("");
   // Always point at the live site, so codes made on a preview or on a
   // phone's local copy still open for whoever scans them.
-  const url = `${SITE}/animal/${code}`;
+  const url = siteUrl || `${SITE}/animal/${code}`;
 
   useEffect(() => {
     QRCode.toDataURL(url, { ...OPTS, width: 560 }).then(setSrc).catch(() => {});
@@ -70,12 +70,14 @@ export default function QrModal({ name, code, onClose }) {
     g.restore();
     g.fillStyle = "#000";
     g.fillText(name, W / 2, pad + qr + 120, W - pad * 2);
-    g.fillStyle = "#555";
-    g.font = "600 36px system-ui, -apple-system, sans-serif";
-    g.fillText(`ID · ${code}`, W / 2, pad + qr + 172);
+    if (code) {
+      g.fillStyle = "#555";
+      g.font = "600 36px system-ui, -apple-system, sans-serif";
+      g.fillText(`ID · ${code}`, W / 2, pad + qr + 172);
+    }
     const a = document.createElement("a");
     a.href = c.toDataURL("image/png");
-    a.download = `${name}-${code}-qr.png`.replace(/\s+/g, "-");
+    a.download = `${name}${code ? `-${code}` : ""}-qr.png`.replace(/\s+/g, "-");
     a.click();
   }
 
@@ -86,8 +88,8 @@ export default function QrModal({ name, code, onClose }) {
         <div className="qr-img">{src ? <img src={src} alt={`QR code linking to ${name}'s page`} /> : null}</div>
         <div className="qr-paw"><Paw size={28} /></div>
         <div className="qr-name">{name}</div>
-        <div className="qr-id">ID · {code}</div>
-        <p className="qr-hint">Scan with a phone camera to open {name}&apos;s page.</p>
+        {code && <div className="qr-id">ID · {code}</div>}
+        <p className="qr-hint">{hint || <>Scan with a phone camera to open {name}&apos;s page.</>}</p>
         <button className="btn soft block" onClick={save}>Save image</button>
       </div>
     </div>
