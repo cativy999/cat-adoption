@@ -6,9 +6,11 @@ import { useAuth, canAdd } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { Avatar, Icon, useScrollLock } from "./ui";
 import Logo from "./Logo";
+import QrModal, { QR_ICON, SITE } from "./QrModal";
 
 export default function Header({ back, line = false, title, backOnly = false }) {
   const [open, setOpen] = useState(false);
+  const [qr, setQr] = useState(false);
   useScrollLock(open);
   const { user, profile } = useAuth();
   const router = useRouter();
@@ -114,13 +116,15 @@ export default function Header({ back, line = false, title, backOnly = false }) 
               <button onClick={logout} style={{ fontSize: 16, color: "var(--soft)", fontWeight: 500, borderBottom: 0 }}>Log out</button>
             )}
           </nav>
-          <div style={{ padding: "8px 24px 24px" }}>
+          <div className="menu-share" style={{ padding: "8px 24px 24px" }}>
             <button className="btn soft block" onClick={shareSite} style={{ gap: 10 }}>
               {Icon.share(18)} {sharedSite ? "Link copied!" : "Share Foster to Forever"}
             </button>
+            <button className="btn soft qr-open" onClick={() => setQr(true)} aria-label="Show QR code for Foster to Forever">{QR_ICON(22)}</button>
           </div>
         </div>
       )}
+      {qr && <QrModal name="Foster to Forever" url={SITE} hint="Scan with a phone camera to open Foster to Forever." onClose={() => setQr(false)} />}
     </>
   );
 }
