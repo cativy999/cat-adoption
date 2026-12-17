@@ -79,10 +79,12 @@ async function visitStats() {
     // Older clicks were only autocaptured, so match the button text too.
     const MSG = `(event = 'message_click' or (event = '$autocapture' and properties.$el_text like 'Message %'))`;
     const CONTACT = `(event = 'contact_click' or (event = '$autocapture' and (properties.$el_text like 'Text %' or properties.$el_text like 'Email %')))`;
+    // Days follow Pacific time, so "Today" and the daily bars match the calendar in California.
+    const TZ = "'America/Los_Angeles'";
     const [[totals], daily, pages, wl, [funnel], byMethod, topPets] = await Promise.all([
-      q(`select uniqIf(distinct_id, timestamp > now() - interval 1 day), uniqIf(distinct_id, timestamp > now() - interval 7 day), uniq(distinct_id), countIf(timestamp > now() - interval 7 day)
+      q(`select uniqIf(distinct_id, timestamp >= toStartOfDay(toTimeZone(now(), ${TZ}))), uniqIf(distinct_id, timestamp > now() - interval 7 day), uniq(distinct_id), countIf(timestamp > now() - interval 7 day)
          from events where event = '$pageview' and timestamp > now() - interval 30 day`),
-      q(`select toDate(timestamp) as d, uniq(distinct_id), count() from events where event = '$pageview' and timestamp > now() - interval 14 day group by d order by d`),
+      q(`select toDate(toTimeZone(timestamp, ${TZ})) as d, uniq(distinct_id), count() from events where event = '$pageview' and timestamp >= toStartOfDay(toTimeZone(now(), ${TZ})) - interval 13 day group by d order by d`),
       q(`select properties.$pathname as p, count() as n from events where event = '$pageview' and timestamp > now() - interval 7 day group by p order by n desc limit 10`),
       q(`select event, count() from events where event in ('waitlist_open', 'waitlist_join', 'waitlist_dismiss') and timestamp > now() - interval 30 day group by event`),
       q(`select uniqIf(distinct_id, event = '$pageview'),
