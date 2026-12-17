@@ -94,7 +94,7 @@ export default function QrModal({ name, code, url: siteUrl, hint, onClose }) {
           </>
         ) : (
           <>
-            <CatLottie size={150} />
+            <CatLottie size={96} />
             <div className="qr-name" style={{ marginTop: 0 }}>{name}</div>
             <div className="qr-img">{src ? <img src={src} alt={`QR code linking to ${name}`} /> : null}</div>
           </>
