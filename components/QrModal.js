@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Icon, useScrollLock } from "./ui";
+import CatLottie from "./CatLottie";
 
 export const QR_ICON = (s = 20) => (
   <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
@@ -85,9 +86,19 @@ export default function QrModal({ name, code, url: siteUrl, hint, onClose }) {
     <div className="scrim qr-scrim" onClick={onClose}>
       <div className="qr-card" role="dialog" aria-modal="true" aria-label={`QR code for ${name}`} onClick={(e) => e.stopPropagation()}>
         <button className="icon qr-x" onClick={onClose} aria-label="Close">{Icon.close()}</button>
-        <div className="qr-img">{src ? <img src={src} alt={`QR code linking to ${name}'s page`} /> : null}</div>
-        <div className="qr-paw"><Paw size={28} /></div>
-        <div className="qr-name">{name}</div>
+        {code ? (
+          <>
+            <div className="qr-img">{src ? <img src={src} alt={`QR code linking to ${name}'s page`} /> : null}</div>
+            <div className="qr-paw"><Paw size={28} /></div>
+            <div className="qr-name">{name}</div>
+          </>
+        ) : (
+          <>
+            <CatLottie size={150} />
+            <div className="qr-name" style={{ marginTop: 0 }}>{name}</div>
+            <div className="qr-img">{src ? <img src={src} alt={`QR code linking to ${name}`} /> : null}</div>
+          </>
+        )}
         {code && <div className="qr-id">ID · {code}</div>}
         <p className="qr-hint">{hint || <>Scan with a phone camera to open {name}&apos;s page.</>}</p>
         <button className="btn soft block" onClick={save}>Save image</button>

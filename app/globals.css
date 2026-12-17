@@ -165,6 +165,6 @@ textarea.inp { height: auto; min-height: 110px; padding: 12px 14px; resize: vert
 .qr-name { margin-top: 6px; font-size: 24px; font-weight: 700; letter-spacing: -0.01em; }
 .qr-id { margin-top: 2px; font-size: 15px; font-weight: 700; color: var(--soft); letter-spacing: 0.04em; }
 .qr-hint { margin: 12px 0 16px; font-size: 13px; color: var(--soft); }
-.menu-share { display: flex; gap: 10px; }
+.menu-share { display: flex; align-items: center; gap: 10px; }
 .menu-share .btn:first-child { flex: 1; }
-.menu-share .qr-open { width: 56px; height: auto; align-self: stretch; padding: 0; flex: none; }
+.menu-share .qr-open { width: 52px; height: 52px; padding: 0; flex: none; }
