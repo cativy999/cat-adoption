@@ -25,13 +25,18 @@ const QUICK = [
 ];
 const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
 
+// Kept between visits, so coming back from a pet shows the list right away at the same spot.
+let cached = null;
+const slugIndex = (s) => Math.max(0, CATEGORIES.findIndex((c) => c.slug === (SLUG_ALIASES[s] || s)));
+
 export default function List() {
   const { cat } = useParams();
-  const [idx, setIdx] = useState(Math.max(0, CATEGORIES.findIndex((c) => c.slug === (SLUG_ALIASES[cat] || cat))));
+  // Swiping between categories rewrites the URL, so on Back read the real address, not the original link.
+  const [idx, setIdx] = useState(() => slugIndex(typeof window !== "undefined" ? window.location.pathname.split("/")[2] || cat : cat));
   const category = CATEGORIES[idx];
   const touch = useRef(null);
   const { user } = useAuth();
-  const [everyone, setEveryone] = useState(null);
+  const [everyone, setEveryone] = useState(cached);
   const [f, setF] = useState(EMPTY);
   const [sheet, setSheet] = useState(false);
   const [toast, setToast] = useState("");
@@ -39,8 +44,20 @@ export default function List() {
   // Load every animal once, so switching between categories is instant.
   useEffect(() => {
     if (!supabase) { setEveryone([]); return; }
-    loadAnimals(supabase, "*, foster:profiles!animals_foster_id_fkey(name,photo_url)", (q) => q.order("created_at", { ascending: false })).then(setEveryone, () => setEveryone([]));
+    loadAnimals(supabase, "*, foster:profiles!animals_foster_id_fkey(name,photo_url)", (q) => q.order("created_at", { ascending: false })).then((d) => { cached = d; setEveryone(d); }, () => setEveryone(cached || []));
   }, []);
+
+  // Remember the scroll spot when a pet is opened, and return to it on Back.
+  useEffect(() => {
+    if (!everyone) return;
+    const key = "list-scroll:" + location.pathname;
+    const y = Number(sessionStorage.getItem(key));
+    sessionStorage.removeItem(key);
+    if (y) requestAnimationFrame(() => window.scrollTo(0, y));
+  }, [everyone]);
+  function rememberSpot(e) {
+    if (e.target.closest('a[href^="/animal/"]')) sessionStorage.setItem("list-scroll:" + location.pathname, String(window.scrollY));
+  }
 
   const all = useMemo(() => (everyone ? everyone.filter(category.test) : null), [everyone, category]);
 
@@ -86,7 +103,7 @@ export default function List() {
   const panel = <Filters f={f} setF={setF} colors={colors} />;
 
   return (
-    <main onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} style={{ overflowX: "clip", minHeight: "100vh" }}>
+    <main onClickCapture={rememberSpot} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} style={{ overflowX: "clip", minHeight: "100vh" }}>
       <Header back="/" line />
       <div className="wrap">
         <div className="cat-switch" role="tablist" aria-label="Categories">
