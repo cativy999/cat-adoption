@@ -6,7 +6,7 @@ import Header from "@/components/Header";
 import AnimalCard from "@/components/AnimalCard";
 import { Icon, Sheet } from "@/components/ui";
 import Logo from "@/components/Logo";
-import { WaitlistBar, WaitlistInline } from "@/components/Waitlist";
+import { WaitlistBar, WaitlistCard, WaitlistInline } from "@/components/Waitlist";
 import { useAuth } from "@/lib/auth";
 import { CATEGORIES, SLUG_ALIASES, loadAnimals, STATUS, SWATCH } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
@@ -40,6 +40,8 @@ export default function List() {
   const [f, setF] = useState(EMPTY);
   const [sheet, setSheet] = useState(false);
   const [toast, setToast] = useState("");
+  const [cols, setCols] = useState(2); // pet grid is 2 columns on phones, 4 from 900px
+  useEffect(() => { const m = window.matchMedia("(min-width: 900px)"); const f = () => setCols(m.matches ? 4 : 2); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
 
   // Load every animal once, so switching between categories is instant.
   useEffect(() => {
@@ -141,7 +143,11 @@ export default function List() {
                 )}
               </div>
             )}
-            <div className="grid" key={category.slug}>{shown.map((a) => <AnimalCard key={a.id} a={a} />)}</div>
+            <div className="grid" key={category.slug}>{shown.map((a, i) => {
+              // Waiting-list card after the first 3 full rows, then every 6 rows (or at the end of a short list).
+              const n = i + 1, first = 3 * cols, card = n === first || (n > first && (n - first) % (6 * cols) === 0) || (n === shown.length && shown.length >= 2 && shown.length < first);
+              return card ? [<AnimalCard key={a.id} a={a} />, <WaitlistCard key={"wl" + n} slug={category.slug} onToast={setToast} />] : <AnimalCard key={a.id} a={a} />;
+            })}</div>
             {homed.length > 0 && (
               <div className="homed">
                 <h2>Found their homes <span>{homed.length}</span></h2>

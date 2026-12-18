@@ -57,3 +57,11 @@
 @keyframes wl-ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(18deg); } 40% { transform: rotate(-14deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
 @keyframes wl-grow { from { transform: scale(.96); opacity: .6; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .wl-bar, .wl-bell { animation: none !important; } }
+
+/* In-grid waiting-list card: white, thin border + soft shadow, full row. */
+.wl-card { grid-column: 1 / -1; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.06); padding: 16px; }
+.wl-card-btn { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.3; }
+.wl-card-ic { width: 40px; height: 40px; border-radius: 50%; background: var(--fill); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.wl-card-sub { display: block; color: var(--soft); font-size: 13px; margin-top: 2px; }
+.wl-card-go { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; font-size: 14px; flex: none; }
+.wl-card .wl-form { max-width: 420px; }

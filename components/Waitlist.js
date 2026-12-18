@@ -93,3 +93,36 @@ export function WaitlistBar({ slug, onToast }) {
     </div>
   );
 }
+
+// A quiet white card mixed into the pet grid (after the first 3 rows, then every 6 rows).
+// Tap to open the email box. Hidden once this browser has joined.
+export function WaitlistCard({ slug, onToast }) {
+  const [hidden, setHidden] = useState(true);
+  const [open, setOpen] = useState(false);
+  const [done, setDone] = useState("");
+  useEffect(() => { try { setHidden(!!localStorage.getItem(JOINED_KEY)); } catch { setHidden(false); } }, []);
+  if (hidden && !done) return null;
+  if (done) return <div className="wl-card"><p className="wl-inline-done" style={{ margin: 0 }}>{done}</p></div>;
+  return (
+    <div className="wl-card">
+      {open ? (
+        <>
+          <p className="wl-title" style={{ marginTop: 0 }}>Get new {LABEL[slug]} by email</p>
+          <p className="wl-sub">One email a week. Unsubscribe anytime.</p>
+          <JoinForm slug={slug} autoFocus onDone={(m) => { setDone(m); onToast?.(m); }} />
+        </>
+      ) : (
+        <button className="wl-card-btn" onClick={() => { setOpen(true); try { posthog.capture("waitlist_open", { from: "card" }); } catch {} }}>
+          <span className="wl-card-ic" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          </span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <b>Looking for {LABEL[slug] === "kittens" ? "a kitten" : LABEL[slug] === "puppies" ? "a puppy" : LABEL[slug]}?</b>
+            <span className="wl-card-sub">Get new ones in your inbox, once a week.</span>
+          </span>
+          <span className="wl-card-go">Join {Icon.chevron(14)}</span>
+        </button>
+      )}
+    </div>
+  );
+}
