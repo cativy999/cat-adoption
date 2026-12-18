@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import AdoptedCorner from "@/components/AdoptedCorner";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
@@ -56,6 +57,7 @@ export default function AnimalPage() {
   const [views, setViews] = useState(null);
   const [toast, setToast] = useState("");
   const [adopting, setAdopting] = useState(false);
+  const [popCorner, setPopCorner] = useState(false);
   // Fosters mark a pet adopted (or back to available) in one tap.
   async function setAdopted(yes) {
     setAdopting(true);
@@ -65,6 +67,12 @@ export default function AnimalPage() {
     setTimeout(() => setToast(""), 2400);
     if (error) { setToast("Couldn't save. Try again."); return; }
     setA((x) => ({ ...x, status }));
+    if (yes) {
+      // Bring the photo into view so they see the badge pop in at the corner.
+      const g = gal.current?.getBoundingClientRect();
+      if (g && g.bottom < 80) window.scrollTo({ top: 0, behavior: "smooth" });
+      setPopCorner(true);
+    }
     setToast(yes ? `${a.name} is adopted!` : `${a.name} is available again`);
   }
   useEffect(() => { const t = sessionStorage.getItem("toast"); if (t) { setToast(t); sessionStorage.removeItem("toast"); } }, []);
@@ -206,7 +214,7 @@ export default function AnimalPage() {
               <div className="slide" key={i}>{p ? <img src={p} alt={`${a.name} photo ${i + 1}`} /> : null}</div>
             ))}
           </div>
-          {a.status === "adopted" && <span className="adopted-tag" style={{ right: 12, bottom: 12, fontSize: 13, padding: "6px 12px" }}>Adopted</span>}
+          {a.status === "adopted" && <AdoptedCorner pop={popCorner} />}
           {photos.length > 1 && <div className="counter">{photo + 1} / {photos.length}</div>}
           {burst > 0 && (
             <div className="burst-wrap" key={burst} aria-hidden="true">
