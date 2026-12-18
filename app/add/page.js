@@ -161,7 +161,7 @@ export default function AddAnimal() {
     sessionStorage.setItem("toast", editing ? `${data.name} saved` : `${data.name} is posted · ID ${data.code}`);
     // Celebrate right on the Save button, then move on once the pop has been seen.
     const btn = document.querySelector('button[form="addf"]')?.getBoundingClientRect();
-    if (btn && burst(btn.left + btn.width / 2, btn.top + btn.height / 2, { up: true, spread: Math.min(200, window.innerWidth * 0.45) }).length) await new Promise((r) => setTimeout(r, 1100));
+    if (btn && burst(btn.left + btn.width / 2, btn.top + btn.height / 2, { up: true, spread: Math.min(300, window.innerWidth * 0.6) }).length) await new Promise((r) => setTimeout(r, 1100));
     // Saving shouldn't leave the form in the back history: Back from the
     // profile should go where the person was before (listing, My animals…).
     const fromProfile = editing && new URLSearchParams(window.location.search).get("from") === "animal";
