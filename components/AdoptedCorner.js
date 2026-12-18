@@ -1,20 +1,12 @@
 // Scalloped red "ADOPTED" badge with a house-heart, in the bottom-right corner of a pet photo.
-// Drawn as a scalloped circle centered on the corner, so only a quarter shows.
+// The scallop is Pei's artwork (public/adopted-scallop.png), centered on the corner so a quarter shows.
 // pop: grows out of the corner (used right after the foster marks the pet adopted).
 // House icon: Bootstrap Icons "house-heart" (MIT).
-const N = 22, R = 92, C = 100;
-const pt = (k) => {
-  const t = (k / N) * Math.PI * 2;
-  return `${(C + R * Math.cos(t)).toFixed(2)} ${(C + R * Math.sin(t)).toFixed(2)}`;
-};
-const BUMP = (((2 * Math.PI * R) / N / 2) * 1.08).toFixed(2);
-const SCALLOP = `M${pt(0)}` + Array.from({ length: N }, (_, k) => ` A${BUMP} ${BUMP} 0 0 0 ${pt(k + 1)}`).join("") + "Z";
-
 export default function AdoptedCorner({ pop = false }) {
   return (
     <div className={"adopted-corner" + (pop ? " pop" : "")} role="img" aria-label="Adopted">
       <svg viewBox="0 0 100 100" aria-hidden="true">
-        <path d={SCALLOP} fill="var(--adopted)" />
+        <image href="/adopted-scallop.png" x="6" y="6" width="188" height="188" />
         <text className="ac-in" x="63" y="55" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="800" letterSpacing=".2">ADOPTED</text>
         <svg className="ac-in" x="51.5" y="63" width="23" height="23" viewBox="0 0 16 16" fill="#fff">
           <path d="M8 6.982C9.664 5.309 13.825 8.236 8 12 2.175 8.236 6.336 5.309 8 6.982" />
