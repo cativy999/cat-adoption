@@ -4,6 +4,9 @@
   --line: #e5e5e5;
   --line2: #d4d4d4;
   --fill: #f5f5f5;
+  /* Secondary color: soft pink with red text (foster pill, Adopted tag, adopted button). */
+  --pink: #fde8ef;
+  --pink-ink: var(--red);
   --red: #c82014;
   --shadow: 0 0 0.5px rgba(0, 0, 0, 0.14), 0 1px 1px rgba(0, 0, 0, 0.24);
 }
@@ -38,6 +41,7 @@ h1, h2, h3 { margin: 0; }
 .btn:active { transform: scale(.95); }
 .btn.ghost { background: #fff; color: #000; border: 1px solid #000; }
 .btn.soft { background: var(--fill); color: #000; }
+.btn.pink { background: var(--pink); color: var(--pink-ink); }
 .btn.block { width: 100%; height: 52px; font-size: 16px; }
 .btn[disabled] { opacity: .4; pointer-events: none; }
 .link { all: unset; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
@@ -147,7 +151,7 @@ textarea.inp { height: auto; min-height: 110px; padding: 12px 14px; resize: vert
 .famdots { display: inline-flex; }
 .famdots img, .famdots span { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; margin-left: -10px; background: var(--line); }
 .famdots :first-child { margin-left: 0; }
-.adopted-tag { position: absolute; right: 8px; bottom: 8px; padding: 4px 10px; border-radius: 50px; background: #fde8ef; color: #c82014; font-size: 12px; font-weight: 700; }
+.adopted-tag { position: absolute; right: 8px; bottom: 8px; padding: 4px 10px; border-radius: 50px; background: var(--pink); color: var(--pink-ink); font-size: 12px; font-weight: 700; }
 .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 80; background: #000; color: #fff; padding: 12px 18px; border-radius: 50px; font-size: 14px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.2); animation: toast 3.2s ease forwards; white-space: nowrap; }
 @keyframes toast { 0% { opacity: 0; transform: translate(-50%, 10px); } 10%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 6px); } }
 
