@@ -99,10 +99,10 @@
 
 .adopt-btn { margin-top: 16px; }
 .adopted-corner { position: absolute; right: 0; bottom: 0; width: clamp(140px, 38%, 230px); aspect-ratio: 1; overflow: hidden; pointer-events: none; }
-.adopted-corner svg { display: block; width: 100%; height: 100%; }
+.adopted-corner > svg { display: block; width: 100%; height: 100%; }
 @media (min-width: 900px) { .adopted-corner { border-bottom-right-radius: 12px; } }
-.adopted-corner.pop svg { transform-origin: 100% 100%; animation: ac-pop .6s cubic-bezier(.3,1.45,.5,1) .3s both; }
+.adopted-corner.pop > svg { transform-origin: 100% 100%; animation: ac-pop .6s cubic-bezier(.3,1.45,.5,1) .3s both; }
 .adopted-corner.pop .ac-in { animation: ac-fade .3s ease-out .65s both; }
-@keyframes ac-pop { from { transform: scale(0) rotate(-20deg); } to { transform: scale(1) rotate(0); } }
+@keyframes ac-pop { from { transform: scale(0); } to { transform: scale(1); } }
 @keyframes ac-fade { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .adopted-corner.pop svg, .adopted-corner.pop .ac-in { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .adopted-corner.pop > svg, .adopted-corner.pop .ac-in { animation: none; } }

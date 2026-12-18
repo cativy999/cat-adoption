@@ -8,7 +8,7 @@
   --pink: #fde8ef;
   --pink-ink: var(--red);
   --red: #c82014;
-  --adopted: #a11d12; /* Adopted corner badge */
+  --adopted: #aa0100; /* Adopted corner badge (matches public/adopted-scallop.png) */
   --shadow: 0 0 0.5px rgba(0, 0, 0, 0.14), 0 1px 1px rgba(0, 0, 0, 0.24);
 }
 * { box-sizing: border-box; }
