@@ -8,7 +8,7 @@
   --pink: #fde8ef;
   --pink-ink: var(--red);
   --red: #c82014;
-  --adopted: #aa0100; /* Adopted corner badge (matches public/adopted-scallop.png) */
+  --adopted: #9c1f14; /* Adopted corner tile */
   --shadow: 0 0 0.5px rgba(0, 0, 0, 0.14), 0 1px 1px rgba(0, 0, 0, 0.24);
 }
 * { box-sizing: border-box; }
@@ -82,7 +82,7 @@ textarea.inp { height: auto; min-height: 110px; padding: 12px 14px; resize: vert
 .pcard .ph-dots { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: 50px; background: rgba(0,0,0,.35); pointer-events: none; }
 .pcard .ph-dots span { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.6); transition: background .2s ease, transform .2s ease; }
 .pcard .ph-dots span.on { background: #fff; transform: scale(1.25); }
-.pcard .ph:has(.adopted-tag) .ph-dots { bottom: auto; top: 8px; }
+.pcard .ph:has(.adopted-corner) .ph-dots { bottom: auto; top: 8px; }
 .pcard .ph-arrow { all: unset; position: absolute; top: 50%; translate: 0 -50%; width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.92); color: #000; font-size: 20px; line-height: 26px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.18); cursor: pointer; opacity: 0; transition: opacity .2s ease; }
 .pcard .ph-arrow.prev { left: 8px; }
 .pcard .ph-arrow.next { right: 8px; }
@@ -152,7 +152,6 @@ textarea.inp { height: auto; min-height: 110px; padding: 12px 14px; resize: vert
 .famdots { display: inline-flex; }
 .famdots img, .famdots span { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; margin-left: -10px; background: var(--line); }
 .famdots :first-child { margin-left: 0; }
-.adopted-tag { position: absolute; right: 8px; bottom: 8px; padding: 4px 10px; border-radius: 50px; background: var(--pink); color: var(--pink-ink); font-size: 12px; font-weight: 700; }
 .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 80; background: #000; color: #fff; padding: 12px 18px; border-radius: 50px; font-size: 14px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.2); animation: toast 3.2s ease forwards; white-space: nowrap; }
 @keyframes toast { 0% { opacity: 0; transform: translate(-50%, 10px); } 10%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 6px); } }
 
@@ -173,3 +172,15 @@ textarea.inp { height: auto; min-height: 110px; padding: 12px 14px; resize: vert
 .menu-share { display: flex; align-items: center; gap: 10px; }
 .menu-share .btn:first-child { flex: 1; }
 .menu-share .qr-open { width: 52px; height: 52px; padding: 0; flex: none; }
+
+/* Adopted corner tile (components/AdoptedCorner.js): pet page photo and list cards. */
+.adopted-corner { position: absolute; right: 0; bottom: 0; width: clamp(112px, 28%, 170px); aspect-ratio: 174 / 166; container-type: inline-size; background: var(--adopted); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+.adopted-corner .ac-word { font-size: 15.5cqw; font-weight: 800; letter-spacing: .01em; line-height: 1; }
+.adopted-corner .ac-house { width: 34cqw; height: 34cqw; margin-top: 10cqw; }
+@media (min-width: 900px) { .adopted-corner { border-bottom-right-radius: 12px; } }
+.adopted-corner.pop { transform-origin: 100% 100%; animation: ac-pop .5s cubic-bezier(.3,1.4,.5,1) .3s both; }
+.adopted-corner.pop .ac-in { animation: ac-fade .3s ease-out .6s both; }
+@keyframes ac-pop { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes ac-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .adopted-corner.pop, .adopted-corner.pop .ac-in { animation: none; } }
+.pcard .adopted-corner { width: 40%; }

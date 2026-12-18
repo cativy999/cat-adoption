@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { Avatar, StatusChip } from "./ui";
+import AdoptedCorner from "./AdoptedCorner";
 import { ageText, sexText } from "@/lib/pets";
 
 export const EYE = (s = 14) => (
@@ -26,7 +27,7 @@ export default function AnimalCard({ a, hideFoster = false }) {
         <div className="ph">
           <CardPhotos photos={a.photos} name={a.name} />
           {a.status === "soon" && <StatusChip status={a.status} />}
-          {a.status === "adopted" && <span className="adopted-tag">Adopted</span>}
+          {a.status === "adopted" && <AdoptedCorner />}
           {(likeCount(a) > 0 || viewCount(a) > 0) && (
             <span className="counts">
               {likeCount(a) > 0 && <span aria-label={`${likeCount(a)} hearts`}>{SMALL_HEART(12)}{likeCount(a)}</span>}
