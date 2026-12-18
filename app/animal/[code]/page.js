@@ -3,7 +3,6 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
-import { burst as petConfetti } from "@/lib/confetti";
 import QrModal, { QR_ICON, SITE } from "@/components/QrModal";
 import { EYE } from "@/components/AnimalCard";
 import { Avatar, Icon, Sheet, StatusChip, Trait } from "@/components/ui";
@@ -58,7 +57,7 @@ export default function AnimalPage() {
   const [toast, setToast] = useState("");
   const [adopting, setAdopting] = useState(false);
   // Fosters mark a pet adopted (or back to available) in one tap.
-  async function setAdopted(yes, btn) {
+  async function setAdopted(yes) {
     setAdopting(true);
     const status = yes ? "adopted" : "available";
     const { error } = await supabase.from("animals").update({ status }).eq("id", a.id);
@@ -67,7 +66,6 @@ export default function AnimalPage() {
     if (error) { setToast("Couldn't save. Try again."); return; }
     setA((x) => ({ ...x, status }));
     setToast(yes ? `${a.name} is adopted!` : `${a.name} is available again`);
-    if (yes && btn) { const r = btn.getBoundingClientRect(); petConfetti(r.left + r.width / 2, r.top + r.height / 2, { up: true, spread: Math.min(300, window.innerWidth * 0.6) }); }
   }
   useEffect(() => { const t = sessionStorage.getItem("toast"); if (t) { setToast(t); sessionStorage.removeItem("toast"); } }, []);
   const [family, setFamily] = useState({ mom: null, siblings: [], babies: [] });
@@ -267,7 +265,7 @@ export default function AnimalPage() {
           {canEdit && (a.status === "adopted" ? (
             <button className="btn ghost block adopt-btn" disabled={adopting} onClick={() => setAdopted(false)}>{adopting ? "Saving…" : "Not adopted? Mark as available"}</button>
           ) : (
-            <button className="btn pink block adopt-btn" disabled={adopting} onClick={(e) => setAdopted(true, e.currentTarget)}>{adopting ? "Saving…" : `🎉 Click here if ${a.name} got adopted`}</button>
+            <button className="btn pink block adopt-btn" disabled={adopting} onClick={() => setAdopted(true)}>{adopting ? "Saving…" : `🎉 Click here if ${a.name} got adopted`}</button>
           ))}
 
           <dl className="facts">
