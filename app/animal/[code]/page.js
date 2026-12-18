@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import AdoptedCorner from "@/components/AdoptedCorner";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
@@ -206,7 +207,7 @@ export default function AnimalPage() {
               <div className="slide" key={i}>{p ? <img src={p} alt={`${a.name} photo ${i + 1}`} /> : null}</div>
             ))}
           </div>
-          {a.status === "adopted" && <span className="adopted-tag" style={{ right: 12, bottom: 12, fontSize: 13, padding: "6px 12px" }}>Adopted</span>}
+          {a.status === "adopted" && <AdoptedCorner />}
           {photos.length > 1 && <div className="counter">{photo + 1} / {photos.length}</div>}
           {burst > 0 && (
             <div className="burst-wrap" key={burst} aria-hidden="true">
