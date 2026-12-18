@@ -3,7 +3,6 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
-import { burst as petConfetti } from "@/lib/confetti";
 import QrModal, { QR_ICON, SITE } from "@/components/QrModal";
 import { EYE } from "@/components/AnimalCard";
 import { Avatar, Icon, Sheet, StatusChip, Trait } from "@/components/ui";
@@ -56,7 +55,7 @@ export default function AnimalPage() {
   const [qr, setQr] = useState(false);
   const [views, setViews] = useState(null);
   const [toast, setToast] = useState("");
-  useEffect(() => { const t = sessionStorage.getItem("toast"); if (t) { setToast(t); sessionStorage.removeItem("toast"); setTimeout(() => petConfetti(window.innerWidth / 2, window.innerHeight * 0.42, { spread: Math.min(190, window.innerWidth * 0.42) }), 150); } }, []);
+  useEffect(() => { const t = sessionStorage.getItem("toast"); if (t) { setToast(t); sessionStorage.removeItem("toast"); } }, []);
   const [family, setFamily] = useState({ mom: null, siblings: [], babies: [] });
   const lastTap = useRef(0);
   const closeQr = useCallback(() => setQr(false), []);
