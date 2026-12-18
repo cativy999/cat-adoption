@@ -7,6 +7,7 @@ import { Avatar, Icon, Sheet, Trait } from "@/components/ui";
 import { useAuth, canAdd } from "@/lib/auth";
 import { CAT_BREEDS, CAT_COLORS, DEFAULT_LOCATIONS, DOG_BREEDS, DOG_COLORS, LOCATIONS, MAX_PERSONALITY, PERSONALITY, STATUS, SWATCH } from "@/lib/pets";
 import { supabase, uploadPhoto } from "@/lib/supabase";
+import { burst } from "@/lib/confetti";
 import "./add.css";
 
 const MAX_PHOTOS = 6;
@@ -158,6 +159,9 @@ export default function AddAnimal() {
     const dropped = prevSiblings.filter((id) => !siblings.includes(id));
     if (dropped.length) await supabase.from("animals").update({ litter_id: null }).in("id", dropped);
     sessionStorage.setItem("toast", editing ? `${data.name} saved` : `${data.name} is posted · ID ${data.code}`);
+    // Celebrate right on the Save button, then move on once the pop has been seen.
+    const btn = document.querySelector('button[form="addf"]')?.getBoundingClientRect();
+    if (btn && burst(btn.left + btn.width / 2, btn.top + btn.height / 2, { up: true, spread: Math.min(200, window.innerWidth * 0.45) }).length) await new Promise((r) => setTimeout(r, 1100));
     // Saving shouldn't leave the form in the back history: Back from the
     // profile should go where the person was before (listing, My animals…).
     const fromProfile = editing && new URLSearchParams(window.location.search).get("from") === "animal";
