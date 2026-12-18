@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
+import { burst as petConfetti } from "@/lib/confetti";
 import QrModal, { QR_ICON, SITE } from "@/components/QrModal";
 import { EYE } from "@/components/AnimalCard";
 import { Avatar, Icon, Sheet, StatusChip, Trait } from "@/components/ui";
@@ -55,6 +56,19 @@ export default function AnimalPage() {
   const [qr, setQr] = useState(false);
   const [views, setViews] = useState(null);
   const [toast, setToast] = useState("");
+  const [adopting, setAdopting] = useState(false);
+  // Fosters mark a pet adopted (or back to available) in one tap.
+  async function setAdopted(yes, btn) {
+    setAdopting(true);
+    const status = yes ? "adopted" : "available";
+    const { error } = await supabase.from("animals").update({ status }).eq("id", a.id);
+    setAdopting(false);
+    setTimeout(() => setToast(""), 2400);
+    if (error) { setToast("Couldn't save. Try again."); return; }
+    setA((x) => ({ ...x, status }));
+    setToast(yes ? `${a.name} is adopted!` : `${a.name} is available again`);
+    if (yes && btn) { const r = btn.getBoundingClientRect(); petConfetti(r.left + r.width / 2, r.top + r.height / 2, { up: true, spread: Math.min(300, window.innerWidth * 0.6) }); }
+  }
   useEffect(() => { const t = sessionStorage.getItem("toast"); if (t) { setToast(t); sessionStorage.removeItem("toast"); } }, []);
   const [family, setFamily] = useState({ mom: null, siblings: [], babies: [] });
   const lastTap = useRef(0);
@@ -235,7 +249,7 @@ export default function AnimalPage() {
             <div className="a-idwrap">
             <button className="qr-btn" onClick={() => setQr(true)} aria-label={`Show QR code for ${a.name}`}>{QR_ICON(20)}</button>
             <button className="a-id" onClick={async () => { try { await navigator.clipboard.writeText(a.code); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch {} }} aria-label={`Copy pet ID ${a.code}`}>
-              <span>{copied ? "Copied!" : "ID · tap to copy"}</span>{a.code}
+              <span>{copied ? "Copied!" : "ID"}</span>{a.code}
             </button>
             </div>
           </div>
@@ -249,6 +263,12 @@ export default function AnimalPage() {
             </Link>
             {canEdit && <Link className="link" href={`/add?edit=${a.code}&from=animal`} style={{ marginLeft: "auto", fontSize: 14 }}>Edit</Link>}
           </div>
+
+          {canEdit && (a.status === "adopted" ? (
+            <button className="btn ghost block adopt-btn" disabled={adopting} onClick={() => setAdopted(false)}>{adopting ? "Saving…" : "Not adopted? Mark as available"}</button>
+          ) : (
+            <button className="btn block adopt-btn" disabled={adopting} onClick={(e) => setAdopted(true, e.currentTarget)}>{adopting ? "Saving…" : `🎉 ${a.name} got adopted`}</button>
+          ))}
 
           <dl className="facts">
             {facts.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
