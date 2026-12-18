@@ -144,7 +144,9 @@ export default function AnimalPage() {
 
   const photos = a.photos?.length ? a.photos : [null];
   const fosterName = a.foster?.name || "our foster";
-  const canEdit = user && (a.foster_id === user.id || profile?.is_admin);
+  // Only the person who posted this pet can mark it adopted. Admins can still use Edit.
+  const isCreator = Boolean(user && a.foster_id === user.id);
+  const canEdit = isCreator || Boolean(user && profile?.is_admin);
   const loginHref = `/login?next=/animal/${a.code}`;
   const apptLocs = locationsOf(a).filter((l) => l.appointment);
 
@@ -270,7 +272,7 @@ export default function AnimalPage() {
             {canEdit && <Link className="link" href={`/add?edit=${a.code}&from=animal`} style={{ marginLeft: "auto", fontSize: 14 }}>Edit</Link>}
           </div>
 
-          {canEdit && (a.status === "adopted" ? (
+          {isCreator && (a.status === "adopted" ? (
             <button className="btn ghost block adopt-btn" disabled={adopting} onClick={() => setAdopted(false)}>{adopting ? "Saving…" : "Not adopted? Mark as available"}</button>
           ) : (
             <button className="btn pink block adopt-btn" disabled={adopting} onClick={() => setAdopted(true)}>{adopting ? "Saving…" : `🎉 Click here if ${a.name} got adopted`}</button>
