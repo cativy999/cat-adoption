@@ -267,7 +267,7 @@ export default function AnimalPage() {
           {canEdit && (a.status === "adopted" ? (
             <button className="btn ghost block adopt-btn" disabled={adopting} onClick={() => setAdopted(false)}>{adopting ? "Saving…" : "Not adopted? Mark as available"}</button>
           ) : (
-            <button className="btn block adopt-btn" disabled={adopting} onClick={(e) => setAdopted(true, e.currentTarget)}>{adopting ? "Saving…" : `🎉 ${a.name} got adopted`}</button>
+            <button className="btn pink block adopt-btn" disabled={adopting} onClick={(e) => setAdopted(true, e.currentTarget)}>{adopting ? "Saving…" : `🎉 ${a.name} got adopted`}</button>
           ))}
 
           <dl className="facts">
