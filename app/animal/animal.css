@@ -98,3 +98,11 @@
 .appt-note { display: flex; gap: 8px; align-items: center; margin: 4px 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--pink); color: #8a2948; font-size: 14px; line-height: 1.45; }
 
 .adopt-btn { margin-top: 16px; }
+
+/* Admin: move a pet to another foster (components/TransferPet.js) */
+.transfer-btn { margin-top: 10px; }
+.transfer-search { width: 100%; height: 44px; border: 1px solid var(--line2); border-radius: 12px; padding: 0 14px; margin: 4px 0 8px; }
+.transfer-row { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 0; border-bottom: 1px solid var(--line); font-weight: 600; }
+.transfer-fam { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.4; padding: 12px; border-radius: 12px; background: var(--fill); }
+.transfer-fam input { width: 18px; height: 18px; margin-top: 1px; }
+.transfer-tag { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--soft); background: var(--fill); padding: 3px 8px; border-radius: 50px; }
