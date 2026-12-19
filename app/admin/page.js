@@ -16,8 +16,14 @@ export default function Admin() {
   useEffect(() => {
     if (!profile?.is_admin) return;
     (async () => {
+      const load = (token) => fetch("/api/admin/stats", { headers: { authorization: `Bearer ${token}` } }).catch(() => null);
       const { data: s } = await supabase.auth.getSession();
-      const r = await fetch("/api/admin/stats", { headers: { authorization: `Bearer ${s.session?.access_token}` } }).catch(() => null);
+      let r = await load(s.session?.access_token);
+      // A saved login can go stale while the tab sleeps: get a fresh one and try once more.
+      if (r?.status === 401) {
+        const { data: f } = await supabase.auth.refreshSession();
+        if (f.session) r = await load(f.session.access_token);
+      }
       const j = await r?.json().catch(() => null);
       if (!r?.ok) return setErr(j?.error || "Couldn't load the numbers.");
       setData(j);
