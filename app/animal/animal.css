@@ -105,3 +105,4 @@
 .transfer-row { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 0; border-bottom: 1px solid var(--line); font-weight: 600; }
 .transfer-fam { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.4; padding: 12px; border-radius: 12px; background: var(--fill); }
 .transfer-fam input { width: 18px; height: 18px; margin-top: 1px; }
+.transfer-tag { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--soft); background: var(--fill); padding: 3px 8px; border-radius: 50px; }
