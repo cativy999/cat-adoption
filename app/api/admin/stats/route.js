@@ -9,8 +9,9 @@ export async function GET(req) {
   if (!token) return NextResponse.json({ error: "Log in first" }, { status: 401 });
   let db;
   try { db = adminDb(); } catch (e) { return NextResponse.json({ error: e.message }, { status: 500 }); }
-  const { data: who } = await db.auth.getUser(token);
-  if (!who?.user) return NextResponse.json({ error: "Log in first" }, { status: 401 });
+  const { data: who, error: authErr } = await db.auth.getUser(token);
+  // Show why, so a real problem (like a wrong server key) doesn't look like being logged out.
+  if (!who?.user) return NextResponse.json({ error: `Log in first${authErr?.message ? ` (${authErr.message})` : ""}` }, { status: 401 });
   const { data: me } = await db.from("profiles").select("is_admin").eq("id", who.user.id).maybeSingle();
   if (!me?.is_admin) return NextResponse.json({ error: "Admins only" }, { status: 403 });
 
