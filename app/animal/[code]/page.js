@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import AdoptedCorner from "@/components/AdoptedCorner";
+import TransferPet from "@/components/TransferPet";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
@@ -277,6 +278,13 @@ export default function AnimalPage() {
           ) : (
             <button className="btn pink block adopt-btn" disabled={adopting} onClick={() => setAdopted(true)}>{adopting ? "Saving…" : `🎉 Click here if ${a.name} got adopted`}</button>
           ))}
+          {profile?.is_admin && (
+            <TransferPet a={a} onMoved={(p, n) => {
+              setA((x) => ({ ...x, foster_id: p.id, foster: { id: p.id, name: p.name, photo_url: p.photo_url } }));
+              setToast(n > 1 ? `Moved ${n} pets to ${p.name}` : `Moved ${a.name} to ${p.name}`);
+              setTimeout(() => setToast(""), 2400);
+            }} />
+          )}
 
           <dl className="facts">
             {facts.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
