@@ -432,6 +432,14 @@ function Comments({ a, comments, reload, loginHref }) {
   const [replyTo, setReplyTo] = useState(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  // Links in comment emails end in #comments: jump there once the comments have loaded.
+  const box = useRef(null);
+  const jumped = useRef(false);
+  useEffect(() => {
+    if (jumped.current || !comments.length || window.location.hash !== "#comments") return;
+    jumped.current = true;
+    box.current?.scrollIntoView();
+  }, [comments]);
   const top = comments.filter((c) => !c.parent_id);
   const kids = (id) => comments.filter((c) => c.parent_id === id);
 
@@ -440,9 +448,19 @@ function Comments({ a, comments, reload, loginHref }) {
     if (!body.trim()) return;
     setBusy(true);
     setErr("");
-    const { error } = await supabase.from("comments").insert({ animal_id: a.id, body: body.trim(), parent_id: replyTo?.id || null });
+    // Goes through the server so it can email the foster, or the person being replied to.
+    let error;
+    try {
+      const { data } = await supabase.auth.getSession();
+      const r = await fetch("/api/comments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token || ""}` },
+        body: JSON.stringify({ animal_id: a.id, body: body.trim(), parent_id: replyTo?.id || null }),
+      });
+      if (!r.ok) error = (await r.json().catch(() => ({}))).error || "Couldn't post that. Please try again.";
+    } catch { error = "Couldn't post that. Check your connection and try again."; }
     setBusy(false);
-    if (error) return setErr(error.message);
+    if (error) return setErr(error);
     setBody("");
     setReplyTo(null);
     reload();
@@ -470,7 +488,7 @@ function Comments({ a, comments, reload, loginHref }) {
   };
 
   return (
-    <div className="block comments">
+    <div className="block comments" id="comments" ref={box}>
       <h2>Questions and comments{comments.length ? ` (${comments.length})` : ""}</h2>
       <div className="cms">
         {top.length === 0 && <div className="hint" style={{ marginTop: 0 }}>No comments yet. Ask {a.foster?.name || "the foster"} anything.</div>}

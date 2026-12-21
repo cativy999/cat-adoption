@@ -5,7 +5,7 @@ Live site: https://cat-adoption-petsmart.vercel.app
 Adoptable kittens, cats and dogs from our volunteer foster homes. Mobile-first website built with Next.js and Supabase, hosted on Vercel.
 
 - **Anyone** can browse animals and look one up by pet ID (like `K7Q2`).
-- **Logged-in people** can comment and message a foster.
+- **Logged-in people** can comment and message a foster. The foster gets an email about each comment, and people in a conversation get one about each reply (uses the same Vercel settings as the [waiting list](supabase/WAITLIST-SETUP.md)).
 - **Fosters** (anyone who taps “I’m a foster” on their profile) can add, edit and delete their own animals and upload photos.
 - **Admins** can remove a foster from their profile page.
 
