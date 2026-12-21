@@ -1,19 +1,17 @@
 "use client";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Header from "@/components/Header";
 import AnimalCard from "@/components/AnimalCard";
 import { Avatar, Sheet } from "@/components/ui";
-import { useAuth } from "@/lib/auth";
 import { loadAnimals } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
+import { getContact } from "@/lib/contact";
 import { COORDINATOR, usesCoordinator } from "@/lib/coordinator";
 import "../../list/list.css";
 
 export default function FosterPage() {
   const { id } = useParams();
-  const { user } = useAuth();
   const [p, setP] = useState(undefined);
   const [animals, setAnimals] = useState([]);
   const [contact, setContact] = useState(null);
@@ -32,8 +30,7 @@ export default function FosterPage() {
   const homed = animals.filter((a) => a.status === "adopted");
 
   async function openMessage() {
-    const { data } = await supabase.from("contacts").select("email,phone").eq("user_id", p.id).maybeSingle();
-    setContact(data || {});
+    setContact(await getContact(p.id));
   }
 
   return (
@@ -45,11 +42,7 @@ export default function FosterPage() {
           <h1 style={{ fontSize: 28, fontWeight: 700, marginTop: 14 }}>{name}</h1>
           <div style={{ fontSize: 14, color: "var(--soft)", marginTop: 4 }}>Foster · {looking.length} looking for homes{homed.length ? ` · ${homed.length} adopted` : ""}</div>
           <div style={{ marginTop: 16 }}>
-            {user ? (
-              <button className="btn" onClick={openMessage}>Message {name}</button>
-            ) : (
-              <Link className="btn" href={`/login?next=/foster/${p.id}`}>Message {name}</Link>
-            )}
+            <button className="btn" onClick={openMessage}>Message {name}</button>
           </div>
         </div>
 

@@ -11,6 +11,7 @@ import { Avatar, Icon, Sheet, StatusChip, Trait } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { ageText, categoryOf, sexText, timeAgo, dateShort, ynText, locationsOf, MEET_HOURS, SWATCH } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
+import { getContact } from "@/lib/contact";
 import { COORDINATOR, usesCoordinator } from "@/lib/coordinator";
 import posthog from "posthog-js";
 import "../animal.css";
@@ -155,9 +156,8 @@ export default function AnimalPage() {
   const track = (event, extra) => { try { posthog.capture(event, { pet: a.code, species: a.species, ...extra }); } catch {} };
 
   async function openMessage() {
-    track("message_click", { logged_in: true });
-    const { data } = await supabase.from("contacts").select("email,phone,prefers").eq("user_id", a.foster_id).maybeSingle();
-    setContact(data || {});
+    track("message_click", { logged_in: Boolean(user) });
+    setContact(await getContact(a.foster_id));
   }
 
   async function share() {
@@ -199,12 +199,9 @@ export default function AnimalPage() {
     ["Vaccinated", ynText(a.vaccinated)],
   ];
 
-  const MessageBtn = ({ wide }) =>
-    user ? (
-      <button className={"btn" + (wide ? " block" : "")} onClick={openMessage}>Message {fosterName}</button>
-    ) : (
-      <Link className={"btn" + (wide ? " block" : "")} href={loginHref} onClick={() => track("message_click", { logged_in: false })}>Message {fosterName}</Link>
-    );
+  const MessageBtn = ({ wide }) => (
+    <button className={"btn" + (wide ? " block" : "")} onClick={openMessage}>Message {fosterName}</button>
+  );
 
   return (
     <main className="animal">
@@ -361,7 +358,6 @@ export default function AnimalPage() {
               </div>
             </Link>
             <div style={{ marginTop: 16 }}><MessageBtn wide /></div>
-            {!user && <div className="hint" style={{ textAlign: "center" }}>You&apos;ll log in first.</div>}
           </div>
         </aside>
       </div>
@@ -385,7 +381,7 @@ export default function AnimalPage() {
         <Sheet title={`${place.name} PetSmart`} onClose={() => setPlace(null)}>
           <p style={{ fontSize: 15, lineHeight: 1.5, marginTop: 12 }}>{place.address}<br /><span style={{ color: "var(--soft)" }}>{place.appointment ? `By appointment only. Message ${fosterName} to set up a time.` : `${place.when}, ${MEET_HOURS}`}</span></p>
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 8 }}>
-            {place.appointment && <button className="btn block" onClick={() => { setPlace(null); if (user) openMessage(); else { track("message_click", { logged_in: false }); window.location.href = loginHref; } }}>Message {fosterName}</button>}
+            {place.appointment && <button className="btn block" onClick={() => { setPlace(null); openMessage(); }}>Message {fosterName}</button>}
             <a className={"btn block" + (place.appointment ? " ghost" : "")} href={place.google} target="_blank" rel="noreferrer">Open in Google Maps</a>
             <a className="btn block ghost" href={place.apple} target="_blank" rel="noreferrer">Open in Apple Maps</a>
           </div>
