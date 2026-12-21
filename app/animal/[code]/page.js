@@ -294,7 +294,7 @@ export default function AnimalPage() {
               <ul>
                 {fee.includes.map(({ icon, label }) => <li key={label}>{CareIcon[icon]()}{label}</li>)}
               </ul>
-              <p>Adoption fee is {fee.price}, everything included.</p>
+              <p>Adoption fee is {fee.price}, everything included.{fee.extra && <><br />{fee.extra}</>}</p>
             </div>
           )}
 
