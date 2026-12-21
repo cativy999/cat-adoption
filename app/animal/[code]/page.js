@@ -9,7 +9,7 @@ import QrModal, { QR_ICON, SITE } from "@/components/QrModal";
 import { EYE } from "@/components/AnimalCard";
 import { Avatar, CareIcon, Icon, Sheet, StatusChip, Trait } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
-import { ageText, categoryOf, sexText, timeAgo, dateShort, ynText, locationsOf, MEET_HOURS, SWATCH, DOG_FEE } from "@/lib/pets";
+import { ageText, categoryOf, sexText, timeAgo, dateShort, ynText, locationsOf, MEET_HOURS, SWATCH, FEES } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
 import { getContact } from "@/lib/contact";
 import { COORDINATOR, usesCoordinator } from "@/lib/coordinator";
@@ -190,6 +190,7 @@ export default function AnimalPage() {
     } else lastTap.current = now;
   }
 
+  const fee = FEES[a.species];
   const facts = [
     ["Sex", sexText(a.sex)],
     ["Age", ageText(a)],
@@ -287,13 +288,13 @@ export default function AnimalPage() {
             {facts.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
           </dl>
 
-          {a.species === "dog" && (
+          {fee && (
             <div className="block care">
-              <h2>All taken care of</h2>
+              <h2>{fee.title}</h2>
               <ul>
-                {DOG_FEE.includes.map(({ icon, label }) => <li key={label}>{CareIcon[icon]()}{label}</li>)}
+                {fee.includes.map(({ icon, label }) => <li key={label}>{CareIcon[icon]()}{label}</li>)}
               </ul>
-              <p>Adoption fee is {DOG_FEE.price}, everything included.</p>
+              <p>Adoption fee is {fee.price}, everything included.</p>
             </div>
           )}
 
