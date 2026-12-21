@@ -9,7 +9,7 @@ import QrModal, { QR_ICON, SITE } from "@/components/QrModal";
 import { EYE } from "@/components/AnimalCard";
 import { Avatar, CareIcon, Icon, Sheet, StatusChip, Trait } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
-import { ageText, categoryOf, sexText, timeAgo, dateShort, ynText, locationsOf, MEET_HOURS, SWATCH, DOG_FEE, TINTS } from "@/lib/pets";
+import { ageText, categoryOf, sexText, timeAgo, dateShort, ynText, locationsOf, MEET_HOURS, SWATCH, DOG_FEE } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
 import { getContact } from "@/lib/contact";
 import { COORDINATOR, usesCoordinator } from "@/lib/coordinator";
@@ -291,10 +291,7 @@ export default function AnimalPage() {
             <div className="block care">
               <h2>All taken care of</h2>
               <ul>
-                {DOG_FEE.includes.map(({ icon, label }, i) => {
-                  const t = TINTS[i % TINTS.length];
-                  return <li key={label}><span style={{ background: t.bg, color: t.fg }}>{CareIcon[icon]()}</span>{label}</li>;
-                })}
+                {DOG_FEE.includes.map(({ icon, label }) => <li key={label}>{CareIcon[icon]()}{label}</li>)}
               </ul>
               <p>Adoption fee is {DOG_FEE.price}, everything included.</p>
             </div>
