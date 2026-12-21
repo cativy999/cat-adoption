@@ -9,7 +9,7 @@ import QrModal, { QR_ICON, SITE } from "@/components/QrModal";
 import { EYE } from "@/components/AnimalCard";
 import { Avatar, Icon, Sheet, StatusChip, Trait } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
-import { ageText, categoryOf, sexText, timeAgo, dateShort, ynText, locationsOf, MEET_HOURS, SWATCH } from "@/lib/pets";
+import { ageText, categoryOf, sexText, timeAgo, dateShort, ynText, locationsOf, MEET_HOURS, SWATCH, DOG_FEE } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
 import { getContact } from "@/lib/contact";
 import { COORDINATOR, usesCoordinator } from "@/lib/coordinator";
@@ -286,6 +286,14 @@ export default function AnimalPage() {
           <dl className="facts">
             {facts.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
           </dl>
+
+          {a.species === "dog" && (
+            <div className="block fee">
+              <div className="fee-top"><h2>Adoption fee</h2><b>{DOG_FEE.price}</b></div>
+              <p>{DOG_FEE.note}</p>
+              <ul>{DOG_FEE.includes.map((t) => <li key={t}>{Icon.check(16)}{t}</li>)}</ul>
+            </div>
+          )}
 
           {a.good_with?.length > 0 && (
             <div className="block">
