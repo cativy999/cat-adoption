@@ -106,3 +106,12 @@
 .transfer-fam { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.4; padding: 12px; border-radius: 12px; background: var(--fill); }
 .transfer-fam input { width: 18px; height: 18px; margin-top: 1px; }
 .transfer-tag { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--soft); background: var(--fill); padding: 3px 8px; border-radius: 50px; }
+
+/* Adoption fee (dogs only) */
+.fee { padding: 20px; border-radius: 12px; background: var(--fill); }
+.fee-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.fee-top b { font-size: 26px; font-weight: 800; line-height: 1; }
+.fee p { margin: 6px 0 0; font-size: 15px; }
+.fee ul { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 14px; font-weight: 600; line-height: 1.3; }
+.fee li { display: flex; gap: 8px; }
+.fee li svg { flex: none; margin-top: 1px; }
