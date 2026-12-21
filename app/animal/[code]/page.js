@@ -290,7 +290,7 @@ export default function AnimalPage() {
 
           {fee && (
             <div className="block care">
-              <h2>All taken care of</h2>
+              <h2>{fee.title}</h2>
               <ul>
                 {fee.includes.map(({ icon, label }) => <li key={label}>{CareIcon[icon]()}{label}</li>)}
               </ul>
