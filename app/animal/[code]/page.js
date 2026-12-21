@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import AdoptedCorner from "@/components/AdoptedCorner";
+import Faq from "@/components/Faq";
 import TransferPet from "@/components/TransferPet";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -344,6 +345,8 @@ export default function AnimalPage() {
             </div>
             <MeetHint locs={locationsOf(a)} who={fosterName} name={a.name} />
           </div>
+
+          <Faq a={a} who={fosterName} />
 
           <Comments a={a} comments={comments} reload={loadComments} loginHref={loginHref} />
         </section>
