@@ -344,17 +344,6 @@ export default function AnimalPage() {
             <MeetHint locs={locationsOf(a)} who={fosterName} name={a.name} />
           </div>
 
-          <div className="fcard">
-            <Link href={`/foster/${a.foster_id}`} style={{ display: "flex", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
-              <Avatar src={a.foster?.photo_url} name={fosterName} size={48} />
-              <div>
-                <div style={{ fontWeight: 700 }}>{fosterName}</div>
-                <div style={{ fontSize: 13, color: "var(--soft)" }}>See all of {fosterName}&apos;s animals ›</div>
-              </div>
-            </Link>
-            <button className="btn soft" onClick={share}>{Icon.share(18)}{shared ? "Copied" : "Share"}</button>
-          </div>
-
           <Comments a={a} comments={comments} reload={loadComments} loginHref={loginHref} />
         </section>
 
