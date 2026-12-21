@@ -7,9 +7,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
 import QrModal, { QR_ICON, SITE } from "@/components/QrModal";
 import { EYE } from "@/components/AnimalCard";
-import { Avatar, Icon, Sheet, StatusChip, Trait } from "@/components/ui";
+import { Avatar, CareIcon, Icon, Sheet, StatusChip, Trait } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
-import { ageText, categoryOf, sexText, timeAgo, dateShort, ynText, locationsOf, MEET_HOURS, SWATCH, DOG_FEE } from "@/lib/pets";
+import { ageText, categoryOf, sexText, timeAgo, dateShort, ynText, locationsOf, MEET_HOURS, SWATCH, DOG_FEE, TINTS } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
 import { getContact } from "@/lib/contact";
 import { COORDINATOR, usesCoordinator } from "@/lib/coordinator";
@@ -288,10 +288,15 @@ export default function AnimalPage() {
           </dl>
 
           {a.species === "dog" && (
-            <div className="block fee">
-              <div className="fee-top"><h2>Adoption fee</h2><b>{DOG_FEE.price}</b></div>
-              <p>{DOG_FEE.note}</p>
-              <ul>{DOG_FEE.includes.map((t) => <li key={t}>{Icon.check(16)}{t}</li>)}</ul>
+            <div className="block care">
+              <h2>All taken care of</h2>
+              <ul>
+                {DOG_FEE.includes.map(({ icon, label }, i) => {
+                  const t = TINTS[i % TINTS.length];
+                  return <li key={label}><span style={{ background: t.bg, color: t.fg }}>{CareIcon[icon]()}</span>{label}</li>;
+                })}
+              </ul>
+              <p>Adoption fee is {DOG_FEE.price}, everything included.</p>
             </div>
           )}
 
