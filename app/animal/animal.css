@@ -111,3 +111,12 @@
 .care li { display: flex; align-items: center; gap: 10px; }
 .care li svg { flex: none; color: var(--soft); }
 .care p { margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--soft); }
+
+/* Common questions: tap one to open it (components/Faq.js) */
+.faq-list { margin-top: 8px; }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding: 12px 0; cursor: pointer; list-style: none; font-size: 15px; font-weight: 500; line-height: 1.4; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ""; flex: none; width: 7px; height: 7px; margin: -4px 4px 0 0; border: solid var(--soft); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .2s ease; }
+.faq details[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
+.faq p { margin: 0; padding: 0 28px 16px 0; font-size: 15px; line-height: 1.55; color: var(--soft); }
