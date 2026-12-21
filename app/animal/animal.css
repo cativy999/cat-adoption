@@ -106,7 +106,7 @@
 .transfer-fam input { width: 18px; height: 18px; margin-top: 1px; }
 .transfer-tag { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--soft); background: var(--fill); padding: 3px 8px; border-radius: 50px; }
 
-/* What the adoption fee covers (dogs only) */
+/* What the adoption fee covers */
 .care ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 15px; line-height: 1.3; }
 .care li { display: flex; align-items: center; gap: 10px; }
 .care li svg { flex: none; color: var(--soft); }
