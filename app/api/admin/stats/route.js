@@ -34,7 +34,6 @@ async function loginStats(db) {
   const recent = users
     .filter((u) => u.last_sign_in_at)
     .sort((a, b) => new Date(b.last_sign_in_at) - new Date(a.last_sign_in_at))
-    .slice(0, 25)
     .map((u) => ({ name: byId[u.id]?.name || "", email: u.email, last: u.last_sign_in_at, joined: u.created_at, role: byId[u.id]?.is_admin ? "Admin" : byId[u.id]?.is_foster ? "Foster" : "Member" }));
   return {
     accounts: users.length,
@@ -56,7 +55,7 @@ async function waitlistStats(db) {
     unsubscribed: data.filter((r) => r.unsubscribed_at).length,
     new7d: data.filter((r) => new Date(r.created_at) > ago(7)).length,
     per,
-    recent: data.slice(0, 25).map((r) => ({ email: r.email, lists: r.categories, joined: r.created_at, status: r.unsubscribed_at ? "Unsubscribed" : r.confirmed_at ? "Confirmed" : "Not confirmed" })),
+    recent: data.map((r) => ({ email: r.email, lists: r.categories, joined: r.created_at, status: r.unsubscribed_at ? "Unsubscribed" : r.confirmed_at ? "Confirmed" : "Not confirmed" })),
   };
 }
 
@@ -96,7 +95,7 @@ async function visitStats() {
          from events where timestamp > now() - interval 30 day and ${CONTACT} group by m`),
       q(`select replaceOne(properties.$pathname, '/animal/', '') as pet, countIf(${MSG}) as msg, countIf(${CONTACT}) as contact
          from events where timestamp > now() - interval 30 day and properties.$pathname like '/animal/%' and (${MSG} or ${CONTACT})
-         group by pet order by contact desc, msg desc limit 10`),
+         group by pet order by contact desc, msg desc limit 500`),
     ]);
     return {
       today: totals[0], week: totals[1], month: totals[2], views7d: totals[3],

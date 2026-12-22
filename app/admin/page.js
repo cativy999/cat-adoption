@@ -13,6 +13,7 @@ export default function Admin() {
   const { profile, loading } = useAuth();
   const [data, setData] = useState(null);
   const [err, setErr] = useState("");
+  const [who, setWho] = useState("team"); // which logins to show: "team" (admin and fosters) or "members"
 
   useEffect(() => {
     if (!profile?.is_admin) return;
@@ -23,6 +24,8 @@ export default function Admin() {
   if (!profile?.is_admin) return <main><Header back="/" line title="Admin" /><div className="empty">This page is for admins only.</div></main>;
 
   const v = data?.visits || {}, l = data?.logins, w = data?.waitlist;
+  const team = (l?.recent || []).filter((u) => u.role !== "Member");
+  const members = (l?.recent || []).filter((u) => u.role === "Member");
   const maxDay = Math.max(1, ...(v?.daily || []).map((d) => d.visitors));
   return (
     <main className="admin">
@@ -59,7 +62,7 @@ export default function Admin() {
                   {v.pages.length > 0 && (
                     <>
                       <h3>Top pages, last 7 days</h3>
-                      <table><tbody>{v.pages.map((p) => <tr key={p.p}><td>{p.p}</td><td className="num">{p.n}</td></tr>)}</tbody></table>
+                      <ShortTable rows={v.pages} row={(p) => <tr key={p.p}><td>{p.p}</td><td className="num">{p.n}</td></tr>} />
                     </>
                   )}
                 </>
@@ -90,11 +93,12 @@ export default function Admin() {
                 </p>
                 {v.topPets?.length > 0 && (
                   <>
-                    <h3>Pets people asked about</h3>
-                    <table>
-                      <thead><tr><th>Pet</th><th className="num">Message taps</th><th className="num">Text / Email</th></tr></thead>
-                      <tbody>{v.topPets.map((p) => <tr key={p.pet}><td><a href={`/animal/${p.pet}`}>{p.pet}</a></td><td className="num">{p.msg}</td><td className="num">{p.contact}</td></tr>)}</tbody>
-                    </table>
+                    <h3>Pets people asked about ({v.topPets.length})</h3>
+                    <ShortTable
+                      head={<tr><th>Pet</th><th className="num">Message taps</th><th className="num">Text / Email</th></tr>}
+                      rows={v.topPets}
+                      row={(p) => <tr key={p.pet}><td><a href={`/animal/${p.pet}`}>{p.pet}</a></td><td className="num">{p.msg}</td><td className="num">{p.contact}</td></tr>}
+                    />
                   </>
                 )}
               </section>
@@ -111,10 +115,18 @@ export default function Admin() {
                     <Tile n={l.new7d} l="New, 7 days" />
                   </div>
                   <h3>Latest logins</h3>
-                  <table>
-                    <thead><tr><th>Who</th><th>Last login</th><th>Joined</th></tr></thead>
-                    <tbody>{l.recent.map((u) => <tr key={u.email}><td><b>{u.name || u.email}</b><span className="sub">{u.email} · {u.role}</span></td><td>{when(u.last)}</td><td>{when(u.joined)}</td></tr>)}</tbody>
-                  </table>
+                  <div className="tabs">
+                    <button className={who === "team" ? "on" : ""} aria-pressed={who === "team"} onClick={() => setWho("team")}>Admin &amp; fosters ({team.length})</button>
+                    <button className={who === "members" ? "on" : ""} aria-pressed={who === "members"} onClick={() => setWho("members")}>Members ({members.length})</button>
+                  </div>
+                  {(who === "team" ? team : members).length === 0 ? <p className="note">Nobody has logged in yet.</p> : (
+                    <ShortTable
+                      key={who}
+                      head={<tr><th>Who</th><th>Last login</th><th>Joined</th></tr>}
+                      rows={who === "team" ? team : members}
+                      row={(u) => <tr key={u.email}><td><b>{u.name || u.email}</b><span className="sub">{u.email}{u.role === "Member" ? "" : ` · ${u.role}`}</span></td><td>{when(u.last)}</td><td>{when(u.joined)}</td></tr>}
+                    />
+                  )}
                 </>
               )}
             </section>
@@ -137,11 +149,12 @@ export default function Admin() {
                   )}
                   {w.recent.length > 0 && (
                     <>
-                      <h3>Latest sign-ups</h3>
-                      <table>
-                        <thead><tr><th>Email</th><th>Lists</th><th>Joined</th></tr></thead>
-                        <tbody>{w.recent.map((r) => <tr key={r.email}><td><b>{r.email}</b><span className="sub">{r.status}</span></td><td>{r.lists.map((c) => LIST[c]).join(", ")}</td><td>{when(r.joined)}</td></tr>)}</tbody>
-                      </table>
+                      <h3>Latest sign-ups ({w.recent.length})</h3>
+                      <ShortTable
+                        head={<tr><th>Email</th><th>Lists</th><th>Joined</th></tr>}
+                        rows={w.recent}
+                        row={(r) => <tr key={r.email}><td><b>{r.email}</b><span className="sub">{r.status}</span></td><td>{r.lists.map((c) => LIST[c]).join(", ")}</td><td>{when(r.joined)}</td></tr>}
+                      />
                     </>
                   )}
                 </>
@@ -152,6 +165,20 @@ export default function Admin() {
         <div style={{ height: 48 }} />
       </div>
     </main>
+  );
+}
+
+// Shows the first 3 rows, with a button to open the rest.
+function ShortTable({ head, rows, row, first = 3 }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <table>
+        {head && <thead>{head}</thead>}
+        <tbody>{(open ? rows : rows.slice(0, first)).map(row)}</tbody>
+      </table>
+      {rows.length > first && <button className="link adm-more" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Show less" : `Show all ${rows.length}`}</button>}
+    </>
   );
 }
 

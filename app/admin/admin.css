@@ -46,3 +46,6 @@
 .flink > span:first-child { min-width: 0; padding: 6px 0; overflow-wrap: anywhere; }
 .flink > span:first-child > * { display: block; }
 .flink-btns { display: flex; gap: 16px; flex: none; }
+/* "Show all" under a shortened list */
+.admin .adm-more { display: block; padding: 12px 0; font-size: 14px; }
+.admin .tabs { margin-bottom: 8px; }
