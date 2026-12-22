@@ -6,7 +6,7 @@ Adoptable kittens, cats and dogs from our volunteer foster homes. Mobile-first w
 
 - **Anyone** can browse animals and look one up by pet ID (like `K7Q2`).
 - **Logged-in people** can comment and message a foster. The foster gets an email about each comment, and people in a conversation get one about each reply (uses the same Vercel settings as the [waiting list](supabase/WAITLIST-SETUP.md)).
-- **Fosters** (anyone who taps “I’m a foster” on their profile) can add, edit and delete their own animals and upload photos.
+- **Fosters** (anyone who has posted a pet; the first one makes them a foster) can add, edit and delete their own animals and upload photos.
 - **Admins** can remove a foster from their profile page, see who applied to foster, and share a private list with the coordinator (needs `SUPABASE_SERVICE_ROLE_KEY` in Vercel).
 
 ## One-time setup

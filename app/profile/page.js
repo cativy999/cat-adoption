@@ -20,8 +20,6 @@ export default function Profile() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState("");
-  const [fosterErr, setFosterErr] = useState("");
-  const [fosterBusy, setFosterBusy] = useState(false);
   const [welcome, setWelcome] = useState(false);
   const [applied, setApplied] = useState(false);
 
@@ -67,17 +65,6 @@ export default function Profile() {
     if (a.error || b.error) return setErr((a.error || b.error).message);
     setSaved(true);
     refresh();
-  }
-
-  async function setFoster(v) {
-    setFosterErr("");
-    setFosterBusy(true);
-    const { data, error } = await supabase.from("profiles").update({ is_foster: v }).eq("id", user.id).select("is_foster");
-    setFosterBusy(false);
-    if (error) return setFosterErr(error.message);
-    if (!data?.length) return setFosterErr("We couldn't find your profile. Log out and log in again, then try once more.");
-    if (data[0].is_foster !== v) return setFosterErr("The database still has the old approval rule. Run the latest supabase-schema.sql in Supabase, then try again.");
-    await refresh();
   }
 
   async function logout() {
@@ -144,9 +131,8 @@ export default function Profile() {
 
         {!foster && (
           <div className="notice" style={{ margin: "12px 0 0" }}>
-            <b>Are you one of our fosters?</b> Turn this on to post your animals.
-            <div style={{ marginTop: 12 }}><button className="btn ghost" onClick={() => setFoster(true)} disabled={fosterBusy}>{fosterBusy ? "One moment…" : "I'm a foster"}</button></div>
-            {fosterErr && <div className="err" role="alert">{fosterErr}</div>}
+            <b>Fostering a cat or dog with us?</b> Post them here so people can meet them.
+            <div style={{ marginTop: 12 }}><Link className="btn ghost" href="/add">{Icon.plus(18)} Add animal</Link></div>
           </div>
         )}
 

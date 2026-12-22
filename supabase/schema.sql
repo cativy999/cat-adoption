@@ -7,7 +7,7 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   name text not null default '',
   photo_url text,
-  is_foster boolean not null default false,   -- turned on from their profile
+  is_foster boolean not null default false,   -- turned on when they post their first pet
   wants_foster boolean not null default false, -- no longer used
   is_admin boolean not null default false,
   created_at timestamptz not null default now()
@@ -50,7 +50,7 @@ returns boolean language sql stable security definer set search_path = public as
   select coalesce((select is_foster or is_admin from public.profiles where id = auth.uid()), false)
 $$;
 
--- Anyone can turn "I'm a foster" on or off for themselves. Only admins can change is_admin.
+-- Posting a first pet turns is_foster on for yourself. Only admins can change is_admin.
 create or replace function public.guard_profile_roles()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
