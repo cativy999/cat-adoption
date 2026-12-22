@@ -122,10 +122,15 @@ export default function Profile() {
           </>
         )}
 
-        {(!foster || applied) && (
+        {applied ? (
+          <div className="notice" style={{ margin: "28px 0 0", display: "flex", alignItems: "center", gap: 12 }}>
+            <img src="/img/pixel-puppy.svg" alt="" width={42} height={47} style={{ flex: "none" }} />
+            <span><b>You&apos;re on our foster list.</b> A coordinator will text you if there&apos;s a match.</span>
+          </div>
+        ) : !foster && (
           <div className="notice" style={{ margin: "28px 0 0" }}>
-            {applied ? <><b>You&apos;re on our foster list.</b> A coordinator will text you if there&apos;s a match.</> : <><b>Want to foster a cat or dog?</b> Answer a few quick questions and we&apos;ll add you to our foster list.</>}
-            {!applied && <div style={{ marginTop: 12 }}><Link className="btn" href="/apply">Apply to foster</Link></div>}
+            <b>Want to foster a cat or dog?</b> Answer a few quick questions and we&apos;ll add you to our foster list.
+            <div style={{ marginTop: 12 }}><Link className="btn" href="/apply">Apply to foster</Link></div>
           </div>
         )}
 
