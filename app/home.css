@@ -32,6 +32,7 @@
 .idform .in svg { position: absolute; left: 14px; top: 13px; color: var(--soft); }
 .idform input { width: 100%; height: 44px; padding: 0 14px 0 40px; border: 1px solid var(--line2); border-radius: 50px; text-transform: uppercase; }
 .idform input::placeholder { text-transform: none; }
+.foster-link { display: block; width: fit-content; margin: 16px auto 0; padding: 12px; font-size: 15px; }
 .idhit { margin-top: 8px; display: flex; align-items: center; gap: 12px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; }
 .idhit img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
 

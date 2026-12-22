@@ -140,6 +140,7 @@ export default function Home() {
           </Link>
         )}
         {miss && <div className="err">No pet with ID {miss}. Check the letters and try again.</div>}
+        <Link className="link foster-link" href="/apply">Want to foster?</Link>
       </div>
 
       {walking && <PawWalk />}
