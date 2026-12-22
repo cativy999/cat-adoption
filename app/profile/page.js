@@ -125,7 +125,7 @@ export default function Profile() {
         {(!foster || applied) && (
           <div className="notice" style={{ margin: "28px 0 0" }}>
             {applied ? <><b>You&apos;re on our foster list.</b> A coordinator will text you if there&apos;s a match.</> : <><b>Want to foster a cat or dog?</b> Answer a few quick questions and we&apos;ll add you to our foster list.</>}
-            <div style={{ marginTop: 12 }}><Link className={applied ? "btn ghost" : "btn"} href="/apply">{applied ? "See or change my answers" : "Apply to foster"}</Link></div>
+            {!applied && <div style={{ marginTop: 12 }}><Link className="btn" href="/apply">Apply to foster</Link></div>}
           </div>
         )}
 

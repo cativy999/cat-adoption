@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 const COLS = "name,phone,city,species,capacity,home,created_at";
 
-// Your own application to foster: read it, send or change it, take it back.
+// Your own application to foster: read it or send it.
 // Always tied to the login that's asking, so nobody can reach someone else's.
 export async function GET(req) {
   const { db, user, res } = await whoIs(req);
@@ -25,11 +25,4 @@ export async function POST(req) {
     .select(COLS)
     .single();
   return error ? dbFail("application save", error) : reply({ application: data });
-}
-
-export async function DELETE(req) {
-  const { db, user, res } = await whoIs(req);
-  if (res) return res;
-  const { error } = await db.from("foster_applications").delete().eq("user_id", user.id);
-  return error ? dbFail("application delete", error) : reply({ application: null });
 }

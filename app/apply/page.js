@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
-import { Icon } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { authFetch } from "@/lib/authFetch";
+import { burst } from "@/lib/confetti";
 import { COORDINATOR } from "@/lib/coordinator";
 import { CAPACITY, capacityText, checkApplication, HOME, SPECIES } from "@/lib/fosterApply";
 import { supabase } from "@/lib/supabase";
@@ -16,8 +16,8 @@ export default function Apply() {
   const { user, profile, loading } = useAuth();
   const [f, setF] = useState(EMPTY);
   const [state, setState] = useState("loading"); // loading, form, done, closed
-  const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
+  const button = useRef(null);
   const [err, setErr] = useState("");
   const set = (k, v) => { setErr(""); setF((x) => ({ ...x, [k]: v })); };
 
@@ -32,7 +32,7 @@ export default function Apply() {
       if (gone) return;
       if (!mine.ok) { setErr(mine.error); return setState("closed"); }
       const a = mine.data.application;
-      if (a) { setF(a); setEditing(true); return setState("done"); }
+      if (a) { setF(a); return setState("done"); }
       setF({ ...EMPTY, name: profile.name || "", phone: contact.data?.phone || "" });
       setState("form");
     })();
@@ -46,22 +46,14 @@ export default function Apply() {
     if (!f.home) return setErr("Tell us who's at home, or pick None.");
     setBusy(true); setErr("");
     const r = await authFetch("/api/foster-application", { method: "POST", body: f });
+    if (!r.ok) { setBusy(false); return setErr(r.error); }
+    // Same cat and dog burst as saving a pet, right on the button, then the thank-you.
+    const b = button.current?.getBoundingClientRect();
+    if (b && burst(b.left + b.width / 2, b.top + b.height / 2, { up: true, spread: Math.min(300, window.innerWidth * 0.6) }).length) await new Promise((r) => setTimeout(r, 1100));
     setBusy(false);
-    if (!r.ok) return setErr(r.error);
     setF(r.data.application);
-    setEditing(true);
     setState("done");
     window.scrollTo(0, 0);
-  }
-
-  async function leave() {
-    setBusy(true); setErr("");
-    const r = await authFetch("/api/foster-application", { method: "DELETE" });
-    setBusy(false);
-    if (!r.ok) return setErr(r.error);
-    setF({ ...EMPTY, name: f.name, phone: f.phone });
-    setEditing(false);
-    setState("form");
   }
 
   const toggleHome = (k) => set("home", f.home?.includes(k) ? f.home.filter((x) => x !== k) : [...(f.home || []), k]);
@@ -84,21 +76,16 @@ export default function Apply() {
         ) : state === "closed" ? (
           <div className="empty" role="alert">{err}</div>
         ) : state === "done" ? (
-          <>
-            <span className="apply-ok">{Icon.check(28)}</span>
+          <div className="apply-done">
+            <img src="/img/pixel-puppy.svg" alt="" width={168} height={186} />
             <h1>Thanks! You&apos;re on the list.</h1>
             <p className="apply-sub">A coordinator will text you at {f.phone} if there&apos;s a match.</p>
-            {err && <div className="err" role="alert">{err}</div>}
             <p className="apply-next">While you wait, see who needs a home:</p>
             <div className="apply-meet">
               <Link className="btn" href="/list/cats">Meet the cats</Link>
               <Link className="btn" href="/list/dogs">Meet the dogs</Link>
             </div>
-            <div className="apply-row">
-              <button className="link apply-leave" onClick={() => setState("form")}>Change my answers</button>
-              <button className="link apply-leave" onClick={leave} disabled={busy}>{busy ? "One moment…" : "Take me off the list"}</button>
-            </div>
-          </>
+          </div>
         ) : (
           <form onSubmit={send} noValidate>
             <h1>Apply to foster</h1>
@@ -131,7 +118,7 @@ export default function Apply() {
             </label>
             <p className="apply-share">We&apos;ll share your name, phone number and answers with {COORDINATOR.name}, {COORDINATOR.role}, so you can get a text when there&apos;s a match. Other visitors can&apos;t see them.</p>
             {err && <div className="err" role="alert">{err}</div>}
-            <button className="btn block" style={{ marginTop: 16 }} disabled={busy}>{busy ? "Sending…" : editing ? "Save my answers" : "Apply to foster"}</button>
+            <button ref={button} className="btn block" style={{ marginTop: 16 }} disabled={busy}>{busy ? "Sending…" : "Apply to foster"}</button>
           </form>
         )}
       </div>

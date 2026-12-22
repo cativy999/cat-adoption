@@ -46,6 +46,16 @@ export default function FosterApplicants() {
     load();
   }
 
+  async function remove(p) {
+    if (!window.confirm(`Take ${p.name} off the list? They'll also disappear from any link you've shared.`)) return;
+    setBusy(true); setErr("");
+    const r = await authFetch("/api/admin/fosters", { method: "DELETE", body: { id: p.id } });
+    setBusy(false);
+    if (!r.ok) return setErr(r.error);
+    setPicked((x) => x.filter((id) => id !== p.id));
+    load();
+  }
+
   async function copy(token) {
     try {
       await navigator.clipboard.writeText(linkFor(token));
@@ -84,7 +94,10 @@ export default function FosterApplicants() {
                     <span className="soft">Applied {day(p.created_at)}{sent ? ` · Shared ${day(sent.created_at)}` : ""}</span>
                   </span>
                 </label>
-                <a href={`tel:${telHref(p.phone)}`}>{p.phone}</a>
+                <span className="fapp-side">
+                  <a href={`tel:${telHref(p.phone)}`}>{p.phone}</a>
+                  <button className="link" disabled={busy} onClick={() => remove(p)} aria-label={`Remove ${p.name}`}>Remove</button>
+                </span>
               </div>
             );
           })}
