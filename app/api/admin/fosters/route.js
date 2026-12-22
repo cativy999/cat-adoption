@@ -49,3 +49,13 @@ export async function PATCH(req) {
   if (error) return dbFail("share off", error);
   return data.length ? reply({ ok: true }) : reply({ error: "That link doesn't exist." }, 404);
 }
+
+// Take someone off the list. They disappear from every link too, and can apply again.
+export async function DELETE(req) {
+  const { db, res } = await whoIs(req, { admin: true });
+  if (res) return res;
+  const body = await req.json().catch(() => null);
+  if (!UUID.test(String(body?.id))) return reply({ error: "Bad request" }, 400);
+  const { error } = await db.from("foster_applications").delete().eq("id", body.id);
+  return error ? dbFail("application remove", error) : reply({ ok: true });
+}
