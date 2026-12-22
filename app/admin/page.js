@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import Header from "@/components/Header";
+import FosterApplicants from "@/components/FosterApplicants";
 import { useAuth } from "@/lib/auth";
-import { supabase } from "@/lib/supabase";
+import { authFetch } from "@/lib/authFetch";
 import "./admin.css";
 
 const when = (d) => new Date(d).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles" });
@@ -15,19 +16,7 @@ export default function Admin() {
 
   useEffect(() => {
     if (!profile?.is_admin) return;
-    (async () => {
-      const load = (token) => fetch("/api/admin/stats", { headers: { authorization: `Bearer ${token}` } }).catch(() => null);
-      const { data: s } = await supabase.auth.getSession();
-      let r = await load(s.session?.access_token);
-      // A saved login can go stale while the tab sleeps: get a fresh one and try once more.
-      if (r?.status === 401) {
-        const { data: f } = await supabase.auth.refreshSession();
-        if (f.session) r = await load(f.session.access_token);
-      }
-      const j = await r?.json().catch(() => null);
-      if (!r?.ok) return setErr(j?.error || "Couldn't load the numbers.");
-      setData(j);
-    })();
+    authFetch("/api/admin/stats").then((r) => (r.ok ? setData(r.data) : setErr(r.data?.error || "Couldn't load the numbers.")));
   }, [profile]);
 
   if (loading) return <main><Header back="/" line title="Admin" /><div className="empty">Loading…</div></main>;
@@ -39,6 +28,7 @@ export default function Admin() {
     <main className="admin">
       <Header back="/" line title="Admin" />
       <div className="wrap">
+        <FosterApplicants />
         {err && <div className="err" role="alert" style={{ marginTop: 16 }}>{err}</div>}
         {!data && !err && <div className="empty">Loading…</div>}
         {data && (

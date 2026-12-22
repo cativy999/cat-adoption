@@ -36,7 +36,6 @@ function approxFrom(birthday) {
 export default function AddAnimal() {
   const router = useRouter();
   const { user, profile, loading, refresh } = useAuth();
-  const [fErr, setFErr] = useState("");
   const [f, setF] = useState(blank);
   const [editing, setEditing] = useState(null); // existing row
   const [sheet, setSheet] = useState(null); // 'breed' | 'color' | 'mom' | 'siblings'
@@ -89,25 +88,8 @@ export default function AddAnimal() {
   }, [editing, mine]);
 
   if (loading || !profile) return <main><Header back="/" /><div className="empty">Loading…</div></main>;
-  if (!canAdd(profile))
-    return (
-      <main>
-        <Header back="/" />
-        <div className="narrow" style={{ paddingTop: 40, textAlign: "center" }}>
-          <h1 style={{ fontSize: 24 }}>Only fosters can add animals</h1>
-          <p style={{ color: "var(--soft)", lineHeight: 1.5 }}>Are you one of our fosters? Tap below and you can post right away.</p>
-          <button className="btn" style={{ marginTop: 12 }} onClick={async () => {
-            setFErr("");
-            const { data, error } = await supabase.from("profiles").update({ is_foster: true }).eq("id", user.id).select("is_foster");
-            if (error) return setFErr(error.message);
-            if (!data?.length || !data[0].is_foster) return setFErr("The database still has the old approval rule. Run the latest supabase-schema.sql in Supabase, then try again.");
-            refresh();
-          }}>I&apos;m a foster</button>
-          {fErr && <div className="err" role="alert">{fErr}</div>}
-        </div>
-      </main>
-    );
-
+  // Posting a first pet is what makes someone a foster: there's no switch to turn on.
+  const firstPet = !canAdd(profile) && (!editing || editing.foster_id === user.id);
   const nameBad = touched && !f.name.trim();
   const approxDate = birthdayFrom(f);
 
@@ -142,6 +124,11 @@ export default function AddAnimal() {
     const sibRows = mine.filter((m) => siblings.includes(m.id));
     const litter = siblings.length ? editing?.litter_id || sibRows.find((m) => m.litter_id)?.litter_id || crypto.randomUUID() : null;
     row.litter_id = litter;
+    // The database only lets fosters post, so turn that on first (and back off if the pet doesn't save).
+    if (firstPet) {
+      const { data: me, error } = await supabase.from("profiles").update({ is_foster: true }).eq("id", user.id).select("is_foster");
+      if (error || !me?.[0]?.is_foster) { setBusy(false); return setErr("Couldn't save that. Please try again."); }
+    }
     const q = editing
       ? supabase.from("animals").update(row).eq("id", editing.id).select().single()
       : supabase.from("animals").insert({ ...row, foster_id: user.id }).select().single();
@@ -153,8 +140,10 @@ export default function AddAnimal() {
         ? supabase.from("animals").update(row).eq("id", editing.id).select().single()
         : supabase.from("animals").insert({ ...row, foster_id: user.id }).select().single()));
     }
+    if (error && firstPet) await supabase.from("profiles").update({ is_foster: false }).eq("id", user.id);
     setBusy(false);
     if (error) return setErr(error.message);
+    if (firstPet) refresh();
     if (litter && siblings.length) await supabase.from("animals").update({ litter_id: litter }).in("id", siblings);
     const dropped = prevSiblings.filter((id) => !siblings.includes(id));
     if (dropped.length) await supabase.from("animals").update({ litter_id: null }).in("id", dropped);
@@ -212,6 +201,7 @@ export default function AddAnimal() {
           <Avatar src={profile.photo_url} name={profile.name} size={28} />
           <span>{editing ? "Editing" : "Adding"} as <b>{profile.name}</b> · {profile.is_admin ? "Foster · Admin" : "Foster"}</span>
         </div>
+        {firstPet && !editing && <p className="hint">Once you post, people can see the email and phone on your profile when they tap Message.</p>}
 
         <div className="field">
           <span className="lbl">Photos <span className="opt">First photo is the cover · up to {MAX_PHOTOS}</span></span>

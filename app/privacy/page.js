@@ -14,10 +14,12 @@ export default function Privacy() {
         <h2 style={h}>What we collect</h2>
         <p style={p}>When you log in with Google or an email link, we keep your email address, and from Google your name and profile photo. You can change your name and photo on your profile page. Fosters may also add a phone number so people can text them about an animal.</p>
         <p style={p}>We also keep what you post: comments, and for fosters, animal details and photos.</p>
+        <p style={p}>If you apply to foster, we keep the name, phone number, city and answers you give us. You can change them or take yourself off the list anytime from your profile.</p>
         <h2 style={h}>How we use it</h2>
-        <p style={p}>Only to run this website: to show who wrote a comment, to email you when someone comments on your animal or replies to you, and to let people who are logged in contact a foster about an animal. We don&apos;t sell your information or use it for ads.</p>
+        <p style={p}>Only to run this website: to show who wrote a comment, to email you when someone comments on your animal or replies to you, and to let people who are logged in contact a foster about an animal, and to match people who want to foster with an animal. We don&apos;t sell your information or use it for ads.</p>
         <h2 style={h}>Who can see it</h2>
         <p style={p}>Your name and photo appear next to your comments. A foster&apos;s email and phone are shown only to people who are logged in. Your email is never shown publicly unless you are a foster.</p>
+        <p style={p}>If you apply to foster, only our admins and our foster coordinator can see your application. We send the coordinator a private link to it.</p>
         <h2 style={h}>Where it&apos;s stored</h2>
         <p style={p}>Accounts, animals and photos are stored with Supabase. The website is hosted on Vercel.</p>
         <h2 style={h}>Deleting your account</h2>

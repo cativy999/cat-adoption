@@ -1,0 +1,12 @@
+.flist { max-width: 560px; padding-top: 24px; padding-bottom: 48px; }
+.flist-brand { display: inline-flex; align-items: center; gap: 8px; }
+.flist h1 { font-size: 24px; font-weight: 700; }
+.flist-sub { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--soft); }
+.flist-card { margin-top: 16px; padding: 16px; border-radius: 12px; box-shadow: var(--shadow); }
+.flist-card h2 { font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
+.flist-card dl { margin: 10px 0 16px; }
+.flist-card dl > div { display: flex; gap: 12px; padding: 5px 0; font-size: 15px; line-height: 1.45; }
+.flist-card dt { flex: none; width: 88px; color: var(--soft); }
+.flist-card dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+.flist-card dd a { text-decoration: underline; text-underline-offset: 3px; }
+.flist-card .btn { overflow: hidden; text-overflow: ellipsis; }

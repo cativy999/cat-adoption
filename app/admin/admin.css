@@ -28,3 +28,19 @@
 .step-pct { font-size: 12px; color: var(--soft); }
 .admin th.num { text-align: right; }
 .admin td a { text-decoration: underline; text-underline-offset: 3px; }
+/* People who applied to foster (components/FosterApplicants.js) */
+.fapps .soft { color: var(--soft); font-size: 13px; }
+.fapps-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fapps-top .link, .flink .link { font-size: 14px; padding: 12px 0; white-space: nowrap; }
+.fapp { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.5; }
+.fapp label { display: flex; gap: 12px; flex: 1; min-width: 0; cursor: pointer; }
+.fapp label > span { min-width: 0; overflow-wrap: anywhere; }
+.fapp label > span > * { display: block; }
+.fapp label b { font-size: 16px; }
+.fapp input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: #000; }
+.fapp > a { white-space: nowrap; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.fapps-go { margin-top: 16px; }
+.flink { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.flink > span:first-child { min-width: 0; padding: 6px 0; overflow-wrap: anywhere; }
+.flink > span:first-child > * { display: block; }
+.flink-btns { display: flex; gap: 16px; flex: none; }
