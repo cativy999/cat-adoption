@@ -89,8 +89,13 @@ export default function Apply() {
             <h1>Thanks! You&apos;re on the list.</h1>
             <p className="apply-sub">A coordinator will text you at {f.phone} if there&apos;s a match.</p>
             {err && <div className="err" role="alert">{err}</div>}
+            <p className="apply-next">While you wait, see who needs a home:</p>
+            <div className="apply-meet">
+              <Link className="btn" href="/list/cats">Meet the cats</Link>
+              <Link className="btn" href="/list/dogs">Meet the dogs</Link>
+            </div>
             <div className="apply-row">
-              <button className="btn ghost" onClick={() => setState("form")}>Change my answers</button>
+              <button className="link apply-leave" onClick={() => setState("form")}>Change my answers</button>
               <button className="link apply-leave" onClick={leave} disabled={busy}>{busy ? "One moment…" : "Take me off the list"}</button>
             </div>
           </>

@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
 import { Icon, PawWalk } from "@/components/ui";
+import { takeNext } from "@/lib/afterLogin";
+import { useAuth } from "@/lib/auth";
 import { CATEGORIES, dateShort } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
 import "./home.css";
@@ -26,6 +28,13 @@ export default function Home() {
   const [q, setQ] = useState("");
   const [hit, setHit] = useState(null);
   const [miss, setMiss] = useState("");
+  const { user } = useAuth();
+
+  // Just logged in but landed here: carry on to where they were headed.
+  useEffect(() => {
+    const next = user && takeNext();
+    if (next && next !== "/") router.replace(next);
+  }, [user, router]);
 
   useEffect(() => {
     if (!supabase) return;

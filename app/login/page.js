@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Header from "@/components/Header";
+import { rememberNext, takeNext } from "@/lib/afterLogin";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 
@@ -30,13 +31,16 @@ export default function Login() {
 
   // Coming back from Google or the email link: go where they were headed.
   useEffect(() => {
-    if (!loading && user) router.replace(next);
+    if (loading || !user) return;
+    takeNext(); // got here the normal way, so the home page needn't remember it
+    router.replace(next);
   }, [loading, user, next, router]);
 
   const back = () => `${window.location.origin}/login?next=${encodeURIComponent(next)}`;
 
   async function google() {
     setErr("");
+    rememberNext(next);
     const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: back() } });
     if (error) setErr(error.message);
   }
@@ -45,6 +49,7 @@ export default function Login() {
     e.preventDefault();
     setErr("");
     setBusy(true);
+    rememberNext(next);
     const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: back(), shouldCreateUser: true } });
     setBusy(false);
     if (error) return setErr(error.message);
