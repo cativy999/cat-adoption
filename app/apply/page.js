@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
-import { Icon } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { authFetch } from "@/lib/authFetch";
 import { burst } from "@/lib/confetti";
@@ -77,8 +76,8 @@ export default function Apply() {
         ) : state === "closed" ? (
           <div className="empty" role="alert">{err}</div>
         ) : state === "done" ? (
-          <>
-            <span className="apply-ok">{Icon.check(28)}</span>
+          <div className="apply-done">
+            <img src="/img/pixel-puppy.svg" alt="" width={168} height={186} />
             <h1>Thanks! You&apos;re on the list.</h1>
             <p className="apply-sub">A coordinator will text you at {f.phone} if there&apos;s a match.</p>
             <p className="apply-next">While you wait, see who needs a home:</p>
@@ -86,7 +85,7 @@ export default function Apply() {
               <Link className="btn" href="/list/cats">Meet the cats</Link>
               <Link className="btn" href="/list/dogs">Meet the dogs</Link>
             </div>
-          </>
+          </div>
         ) : (
           <form onSubmit={send} noValidate>
             <h1>Apply to foster</h1>
