@@ -77,7 +77,7 @@ export default function Apply() {
           <div className="empty" role="alert">{err}</div>
         ) : state === "done" ? (
           <div className="apply-done">
-            <img src="/img/pixel-puppy.svg" alt="" width={126} height={140} />
+            <img src="/img/pixel-puppy.svg" alt="" width={101} height={112} />
             <h1>Thanks! You&apos;re on the list.</h1>
             <p className="apply-sub">A coordinator will text you at {f.phone} if there&apos;s a match.</p>
             <p className="apply-next">While you wait, see who needs a home:</p>
