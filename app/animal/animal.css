@@ -115,10 +115,10 @@
 /* Kitten profiles: small card to the starter kit page */
 .kit-line { display: block; margin-top: 28px; padding: 16px; border-radius: 16px; background: var(--pink); transition: transform .2s ease; }
 .kit-line:active { transform: scale(.98); }
-.kit-line-text { display: flex; align-items: center; gap: 14px; font-size: 14px; line-height: 1.4; }
-.kit-line-text > img { flex: none; image-rendering: pixelated; }
-.kit-line-text b { display: block; font-size: 17px; font-weight: 700; }
-.kit-line-text > svg { flex: none; margin-left: auto; }
+.kit-line-text { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; line-height: 1.4; }
+.kit-line-text > img { flex: 0 1 148px; min-width: 0; width: 148px; height: auto; }
+.kit-line-text > span { flex: none; }
+.kit-line-text b { display: flex; align-items: center; gap: 2px; font-size: 16px; font-weight: 700; }
 .kit-line-items { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 14px; }
 .kit-line-items span { aspect-ratio: 1; display: flex; padding: 14%; border-radius: 12px; background: #fff; }
 .kit-line-items img { width: 100%; height: 100%; }
