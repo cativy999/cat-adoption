@@ -112,7 +112,21 @@
 .care li svg { flex: none; color: var(--soft); }
 .care p { margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--soft); }
 
-/* Kitten profiles: one quiet line to the starter kit page */
-.kit-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 28px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 14px; }
-.kit-line b { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.kit-line svg { flex: none; color: var(--soft); }
+/* Kitten profiles: small card to the starter kit page */
+.kit-line { display: block; margin-top: 28px; padding: 16px; border-radius: 16px; background: var(--pink); transition: transform .2s ease; }
+.kit-line:active { transform: scale(.98); }
+.kit-line-text { display: flex; align-items: center; gap: 14px; font-size: 14px; line-height: 1.4; }
+.kit-line-text > img { flex: none; image-rendering: pixelated; }
+.kit-line-text b { display: block; font-size: 17px; font-weight: 700; }
+.kit-line-text > svg { flex: none; margin-left: auto; }
+.kit-line-items { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 14px; }
+.kit-line-items span { aspect-ratio: 1; display: flex; padding: 14%; border-radius: 12px; background: #fff; }
+.kit-line-items img { width: 100%; height: 100%; }
+@media (hover: hover) {
+  .kit-line:hover .kit-line-items span { animation: kit-hop .45s ease both; }
+  .kit-line:hover .kit-line-items span:nth-child(2) { animation-delay: .06s; }
+  .kit-line:hover .kit-line-items span:nth-child(3) { animation-delay: .12s; }
+  .kit-line:hover .kit-line-items span:nth-child(4) { animation-delay: .18s; }
+  .kit-line:hover .kit-line-items span:nth-child(5) { animation-delay: .24s; }
+}
+@keyframes kit-hop { 40% { transform: translateY(-5px); } }

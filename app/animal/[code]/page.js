@@ -348,7 +348,14 @@ export default function AnimalPage() {
 
           {categoryOf(a).slug === "kittens" && a.birthday && (
             <Link href={KITTEN_KIT.path} className="kit-line" onClick={() => track("kit_open")}>
-              <span>First time with a kitten? <b>See the starter kit</b></span>{Icon.chevron(16)}
+              <span className="kit-line-text">
+                <img src="/img/pixel-cat.svg" alt="" width={42} height={54} />
+                <span>First time with a kitten?<b>See the starter kit</b></span>
+                {Icon.chevron(18)}
+              </span>
+              <span className="kit-line-items" aria-hidden="true">
+                {KITTEN_KIT.groups.flatMap((g) => g.items).slice(0, 5).map((it) => <span key={it.id}><img src={it.img} alt="" /></span>)}
+              </span>
             </Link>
           )}
 
