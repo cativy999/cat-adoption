@@ -111,3 +111,8 @@
 .care li { display: flex; align-items: center; gap: 10px; }
 .care li svg { flex: none; color: var(--soft); }
 .care p { margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--soft); }
+
+/* Kitten profiles: one quiet line to the starter kit page */
+.kit-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 28px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 14px; }
+.kit-line b { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.kit-line svg { flex: none; color: var(--soft); }

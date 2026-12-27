@@ -50,6 +50,7 @@ Then open http://localhost:3000.
 | `/profile` | Profile, my animals, foster request, admin approvals |
 | `/apply` | Apply to foster (after logging in) |
 | `/foster-list/…` | Private link for the coordinator: the applicants an admin picked on `/admin` |
+| `/kitten-kit` | Kitten starter kit, linked from kitten profiles. The items and links are in `lib/kits.js` |
 | `/add` · `/add?edit=K7Q2` | Add or edit an animal (fosters only) |
 
 Kittens are cats under 1 year, worked out from their birthday, so they move to Adult cats by themselves.

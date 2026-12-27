@@ -1,0 +1,16 @@
+.kit { max-width: 560px; padding-top: 24px; padding-bottom: 56px; }
+.kit h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+.kit-intro { margin: 10px 0 0; font-size: 16px; line-height: 1.5; color: var(--soft); }
+.kit-note { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--soft); }
+.kit section { margin-top: 36px; }
+.kit h2 { font-size: 20px; font-weight: 700; }
+.kit ul { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 24px; }
+.kit li { display: flex; gap: 16px; align-items: flex-start; }
+.kit li > img { flex: none; width: 88px; height: 88px; padding: 12px; border-radius: 12px; background: var(--fill); object-fit: contain; }
+.kit li > div { flex: 1; min-width: 0; }
+.kit h3 { font-size: 16px; font-weight: 700; }
+.kit li p { margin: 4px 0 0; font-size: 15px; line-height: 1.5; }
+.kit li .kit-pick { margin-top: 6px; font-size: 14px; color: var(--soft); }
+.kit-link { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.kit-tip { margin: 40px 0 20px; padding: 16px; border-radius: 12px; background: var(--fill); font-size: 14px; line-height: 1.5; }
+.kit-tip b { display: block; margin-bottom: 2px; }
