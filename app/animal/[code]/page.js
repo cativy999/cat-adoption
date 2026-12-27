@@ -12,6 +12,7 @@ import { useAuth } from "@/lib/auth";
 import { ageText, categoryOf, sexText, timeAgo, dateShort, ynText, locationsOf, MEET_HOURS, SWATCH, FEES } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
 import { getContact } from "@/lib/contact";
+import { KITTEN_KIT } from "@/lib/kits";
 import { COORDINATOR, usesCoordinator } from "@/lib/coordinator";
 import posthog from "posthog-js";
 import "../animal.css";
@@ -344,6 +345,18 @@ export default function AnimalPage() {
             </div>
             <MeetHint locs={locationsOf(a)} who={fosterName} name={a.name} />
           </div>
+
+          {categoryOf(a).slug === "kittens" && a.birthday && (
+            <Link href={KITTEN_KIT.path} className="kit-line" onClick={() => track("kit_open")}>
+              <span className="kit-line-text">
+                <span>First time with a kitten?<b>See the starter kit{Icon.chevron(16)}</b></span>
+                <img src="/img/kitten-yarn.png" alt="" width={553} height={213} />
+              </span>
+              <span className="kit-line-items" aria-hidden="true">
+                {KITTEN_KIT.groups.flatMap((g) => g.items).slice(0, 5).map((it) => <span key={it.id}><img src={it.img} alt="" /></span>)}
+              </span>
+            </Link>
+          )}
 
           <Comments a={a} comments={comments} reload={loadComments} loginHref={loginHref} />
         </section>
