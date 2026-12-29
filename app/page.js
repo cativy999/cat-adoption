@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
 import PetPhoto from "@/components/PetPhoto";
 import { Icon, PawWalk } from "@/components/ui";
@@ -11,8 +11,12 @@ import { CATEGORIES, dateShort } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
 import "./home.css";
 
+const STEP = 218; // 286 card - 2*34 overlap
+
 export default function Home() {
   const router = useRouter();
+  const rail = useRef(null);
+  const [idx, setIdx] = useState(0); // card in the middle on phones
   const [counts, setCounts] = useState({});
   const [updated, setUpdated] = useState(null);
   const [walking, setWalking] = useState(null);
@@ -79,10 +83,17 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="pair">
-        {CATEGORIES.map((c) => (
-          <Card key={c.slug} n={counts[c.slug]} c={c} cls={walking === c.slug ? "press" : ""} onClick={() => go(c)} />
+      <div className="rail" ref={rail} onScroll={() => setIdx(Math.round(rail.current.scrollLeft / STEP))}>
+        {CATEGORIES.map((c, i) => (
+          <Card key={c.slug} n={counts[c.slug]} c={c} cls={(i === idx ? "on" : i < idx ? "left" : "right") + (walking === c.slug ? " press" : "")} onClick={() => go(c)} />
         ))}
+      </div>
+      <div className="dots" aria-hidden="true">
+        {CATEGORIES.map((c, i) => <span key={c.slug} className={idx === i ? "on" : ""} />)}
+      </div>
+
+      <div className="fan">
+        {CATEGORIES.map((c) => <Card key={c.slug} n={counts[c.slug]} c={c} cls="on" onClick={() => go(c)} />)}
       </div>
 
       <div className="idbox">
