@@ -2,6 +2,7 @@
 import Link from "next/link";
 import AdoptedCorner from "@/components/AdoptedCorner";
 import PetPhoto from "@/components/PetPhoto";
+import PetVideo, { PAUSE, PLAY, startPaused } from "@/components/PetVideo";
 import TransferPet from "@/components/TransferPet";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -56,6 +57,8 @@ export default function AnimalPage() {
   const [loaded, setLoaded] = useState({});
   const wanted = (i) => i <= seen || (i === seen + 1 && loaded[seen]);
   const photoDone = (i) => setLoaded((l) => ({ ...l, [i]: true }));
+  const [paused, setPaused] = useState(false);
+  useEffect(() => { setPaused(startPaused()); }, []);
   const [contact, setContact] = useState(null);
   const [shared, setShared] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -153,6 +156,10 @@ export default function AnimalPage() {
     );
 
   const photos = a.photos?.length ? a.photos : [null];
+  // The cover photo stays first and the video, if there is one, comes right after it.
+  const slides = photos.map((p) => ({ photo: p }));
+  if (a.video_url) slides.splice(1, 0, { video: a.video_url, photo: a.video_poster });
+  const goTo = (i) => gal.current.scrollTo({ left: i * gal.current.clientWidth, behavior: "smooth" });
   const fosterName = a.foster?.name || "our foster";
   // Only the person who posted this pet can mark it adopted. Admins can still use Edit.
   const isCreator = Boolean(user && a.foster_id === user.id);
@@ -231,12 +238,16 @@ export default function AnimalPage() {
         <section className="a-media">
           <div className="gal-wrap">
           <div className="gal" ref={gal} onClick={onPhotoTap} onScroll={onGalScroll}>
-            {photos.map((p, i) => (
-              <div className="slide" key={i}>{p && wanted(i) ? <img src={p} alt={`${a.name} photo ${i + 1}`} onLoad={() => photoDone(i)} onError={() => photoDone(i)} /> : null}</div>
+            {slides.map(({ photo: p, video }, i) => (
+              <div className="slide" key={i}>{video ? (
+                <PetVideo src={video} poster={p} name={a.name} show={wanted(i)} playing={photo === i && !paused} onStill={() => photoDone(i)} onBlocked={() => setPaused(true)} />
+              ) : p && wanted(i) ? <img src={p} alt={`${a.name} photo ${i + 1}`} onLoad={() => photoDone(i)} onError={() => photoDone(i)} /> : null}</div>
             ))}
           </div>
           {a.status === "adopted" && <AdoptedCorner pop={popCorner} />}
-          {photos.length > 1 && <div className="counter">{photo + 1} / {photos.length}</div>}
+          {slides.length > 1 && <div className="counter">{photo + 1} / {slides.length}</div>}
+          {a.video_url && photo === 0 && <button className="vid-pill" onClick={() => { setPaused(false); goTo(1); track("video_open"); }}>{PLAY()}Watch video</button>}
+          {a.video_url && photo === 1 && <button className="vid-pill round" onClick={() => setPaused(!paused)} aria-label={paused ? "Play video" : "Pause video"}>{paused ? PLAY(20) : PAUSE(20)}</button>}
           {burst > 0 && (
             <div className="burst-wrap" key={burst} aria-hidden="true">
               {BURST.map((h, i) => (
@@ -251,11 +262,12 @@ export default function AnimalPage() {
             <button className="pa" onClick={share} aria-label={`Share ${a.name}`}>{Icon.share(20)}<span>{shared ? "Copied" : "Share"}</span></button>
           </div>
           </div>
-          {photos.length > 1 && (
+          {slides.length > 1 && (
             <div className="thumbs">
-              {photos.map((p, i) => (
-                <button key={i} className={i === photo ? "on" : ""} onClick={() => gal.current.scrollTo({ left: i * gal.current.clientWidth, behavior: "smooth" })} aria-label={`Photo ${i + 1}`}>
-                  <PetPhoto src={p} loading="lazy" />
+              {slides.map(({ photo: p, video }, i) => (
+                <button key={i} className={i === photo ? "on" : ""} onClick={() => goTo(i)} aria-label={video ? "Video" : `Photo ${i + 1}`}>
+                  {p && <PetPhoto src={p} loading="lazy" />}
+                  {video && <span className="play-dot">{PLAY(14)}</span>}
                 </button>
               ))}
             </div>

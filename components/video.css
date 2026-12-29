@@ -1,0 +1,32 @@
+/* Pet video: in the photo strip on a pet's page */
+.slide { position: relative; }
+.pet-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vid-pill { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; left: 12px; top: 12px; height: 44px; padding: 0 16px 0 12px; border-radius: 50px; background: rgba(255,255,255,.94); box-shadow: var(--shadow); display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #000; }
+.vid-pill:active { transform: scale(.95); }
+.vid-pill.round { width: 44px; padding: 0; justify-content: center; }
+.vid-pill:focus-visible { outline: 2px solid #000; outline-offset: 3px; }
+.a-media .thumbs button { position: relative; }
+.play-dot { position: absolute; inset: 0; margin: auto; width: 26px; height: 26px; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; display: flex; align-items: center; justify-content: center; }
+/* on list cards (the photo dots move to this corner once a pet is adopted) */
+.pcard .play-dot { inset: 8px 8px auto auto; margin: 0; background: rgba(255,255,255,.94); color: #000; }
+.pcard .ph:has(.adopted-corner) .play-dot { inset: 8px auto auto 8px; }
+
+/* Video on the Add / Edit form */
+.vrow { display: flex; gap: 14px; align-items: center; }
+.vslot { flex: 0 0 calc((100% - 16px) / 3); }
+@media (min-width: 900px) { .vslot { flex-basis: calc((100% - 24px) / 4); } }
+.vslot video { width: 100%; height: 100%; object-fit: cover; }
+.vrow .hint { margin: 0; font-size: 14px; line-height: 1.45; }
+
+/* Picking the best 5 seconds */
+.trim-video { display: block; width: 100%; height: min(34vh, 380px); object-fit: contain; background: var(--fill); border-radius: 12px; margin-top: 8px; }
+.trim-label { display: flex; justify-content: space-between; margin: 14px 0 6px; font-size: 14px; }
+.trim-label span { color: var(--soft); font-variant-numeric: tabular-nums; }
+.trim-strip { position: relative; height: 52px; border-radius: 10px; overflow: hidden; background: var(--line); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.trim-video + .trim-strip { margin-top: 14px; }
+.trim-strip:focus-visible { outline: 2px solid #000; outline-offset: 3px; }
+.trim-pics { display: flex; height: 100%; pointer-events: none; }
+.trim-pics > * { flex: 1 1 0; min-width: 0; width: 0; height: 100%; object-fit: cover; }
+.trim-box { position: absolute; top: 0; bottom: 0; border: 3px solid #000; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(255,255,255,.62); pointer-events: none; }
+.trim-bar { height: 8px; margin-top: 14px; border-radius: 8px; background: var(--line); overflow: hidden; }
+.trim-bar i { display: block; height: 100%; background: #000; border-radius: 8px; }

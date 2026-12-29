@@ -4,17 +4,19 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import Header from "@/components/Header";
 import PetPhoto from "@/components/PetPhoto";
+import VideoTrimmer from "@/components/VideoTrimmer";
 import { Avatar, Icon, Sheet, Trait } from "@/components/ui";
 import { useAuth, canAdd } from "@/lib/auth";
 import { CAT_BREEDS, CAT_COLORS, DEFAULT_LOCATIONS, DOG_BREEDS, DOG_COLORS, LOCATIONS, MAX_PERSONALITY, PERSONALITY, STATUS, SWATCH } from "@/lib/pets";
 import { supabase, uploadPhoto } from "@/lib/supabase";
+import { CLIP_SECONDS, deleteClip, openVideo, uploadClip, videoReady } from "@/lib/video";
 import { burst } from "@/lib/confetti";
 import "./add.css";
 
 const MAX_PHOTOS = 6;
 const blank = {
   species: "cat", name: "", sex: "female", ageMode: "approx", ageNum: 8, ageUnit: "weeks", birthday: "",
-  breed: "", color: "", good_with: [], spayed: "yes", vaccinated: "yes", personality: [], mom_id: null, description: "", status: "available", photos: [], locations: DEFAULT_LOCATIONS,
+  breed: "", color: "", good_with: [], spayed: "yes", vaccinated: "yes", personality: [], mom_id: null, description: "", status: "available", photos: [], locations: DEFAULT_LOCATIONS, video_url: null, video_poster: null,
 };
 
 function birthdayFrom(f) {
@@ -48,6 +50,13 @@ export default function AddAnimal() {
   const [upBusy, setUpBusy] = useState(0);
   const [err, setErr] = useState("");
   const [done, setDone] = useState(null);
+  const [videoOn, setVideoOn] = useState(false);
+  const [trim, setTrim] = useState(null); // { file, opened } while picking the best seconds
+  const [clip, setClip] = useState(null); // a new video, uploaded when the pet is saved
+  const [videoErr, setVideoErr] = useState("");
+  const [opening, setOpening] = useState(false);
+  useEffect(() => { if (supabase) videoReady().then(setVideoOn); }, []);
+  useEffect(() => () => { if (clip) { URL.revokeObjectURL(clip.src); URL.revokeObjectURL(clip.still); } }, [clip]);
 
   const set = (k, v) => setF((s) => ({ ...s, [k]: v }));
   const isDog = f.species === "dog";
@@ -107,6 +116,17 @@ export default function AddAnimal() {
       setUpBusy((n) => n - 1);
     }
   }
+  async function pickVideo(e) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setVideoErr("");
+    setOpening(true);
+    try { setTrim({ file, opened: await openVideo(file) }); }
+    catch { setVideoErr("Can't read that video here. Try again from the phone that filmed it."); }
+    setOpening(false);
+  }
+  const dropVideo = () => { setClip(null); setF((s) => ({ ...s, video_url: null, video_poster: null })); };
   const movePhoto = (i) => setF((s) => { const p = [...s.photos]; const [x] = p.splice(i, 1); p.unshift(x); return { ...s, photos: p }; });
   const dropPhoto = (i) => setF((s) => ({ ...s, photos: s.photos.filter((_, j) => j !== i) }));
 
@@ -122,13 +142,19 @@ export default function AddAnimal() {
       locations: f.locations.length ? f.locations : DEFAULT_LOCATIONS,
       mom_id: f.mom_id || null,
     };
+    let fresh = null;
+    if (videoOn) {
+      try { fresh = clip && (await uploadClip(user.id, clip)); }
+      catch { setBusy(false); return setErr("Couldn't upload the video. Try again, or remove the video to save without it."); }
+      Object.assign(row, fresh || { video_url: f.video_url, video_poster: f.video_poster });
+    }
     const sibRows = mine.filter((m) => siblings.includes(m.id));
     const litter = siblings.length ? editing?.litter_id || sibRows.find((m) => m.litter_id)?.litter_id || crypto.randomUUID() : null;
     row.litter_id = litter;
     // The database only lets fosters post, so turn that on first (and back off if the pet doesn't save).
     if (firstPet) {
       const { data: me, error } = await supabase.from("profiles").update({ is_foster: true }).eq("id", user.id).select("is_foster");
-      if (error || !me?.[0]?.is_foster) { setBusy(false); return setErr("Couldn't save that. Please try again."); }
+      if (error || !me?.[0]?.is_foster) { setBusy(false); if (fresh) deleteClip(fresh.video_url, fresh.video_poster); return setErr("Couldn't save that. Please try again."); }
     }
     const q = editing
       ? supabase.from("animals").update(row).eq("id", editing.id).select().single()
@@ -143,7 +169,8 @@ export default function AddAnimal() {
     }
     if (error && firstPet) await supabase.from("profiles").update({ is_foster: false }).eq("id", user.id);
     setBusy(false);
-    if (error) return setErr(error.message);
+    if (error) { if (fresh) deleteClip(fresh.video_url, fresh.video_poster); return setErr(error.message); }
+    if (videoOn && editing?.video_url && editing.video_url !== row.video_url) deleteClip(editing.video_url, editing.video_poster);
     if (firstPet) refresh();
     if (litter && siblings.length) await supabase.from("animals").update({ litter_id: litter }).in("id", siblings);
     const dropped = prevSiblings.filter((id) => !siblings.includes(id));
@@ -224,6 +251,33 @@ export default function AddAnimal() {
             )}
           </div>
         </div>
+
+        {videoOn && (
+          <div className="field">
+            <span className="lbl">Video <span className="opt">Optional · {CLIP_SECONDS} seconds, no sound</span></span>
+            <div className="vrow">
+              {clip || f.video_url ? (
+                <>
+                  <div className="pslot filled vslot">
+                    <video key={clip?.src || f.video_url} src={clip?.src || f.video_url} poster={clip?.still || f.video_poster || undefined} muted loop playsInline autoPlay />
+                    <button type="button" className="mini x" onClick={dropVideo} aria-label="Remove video">{Icon.x(14)}</button>
+                  </div>
+                  <p className="hint">Shows right after the cover photo.</p>
+                </>
+              ) : (
+                <>
+                  <label className="pslot add-slot vslot">
+                    <span className="sil"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2.5" /><path d="M15 11l6-3.5v9L15 13z" /></svg></span>
+                    <span className="addp">{opening ? "Opening…" : "Add video"}</span>
+                    <input type="file" accept="video/*" onChange={pickVideo} disabled={opening} className="sr" />
+                  </label>
+                  <p className="hint">Any length works. You choose the best {CLIP_SECONDS} seconds.</p>
+                </>
+              )}
+            </div>
+            {videoErr && <div className="err" role="alert">{videoErr}</div>}
+          </div>
+        )}
 
         <div className="field">
           <span className="lbl">Species</span>
@@ -391,6 +445,14 @@ export default function AddAnimal() {
         </div>
       </div>
 
+      {trim && (
+        <VideoTrimmer
+          {...trim}
+          onClose={() => setTrim(null)}
+          onFail={(m) => { setTrim(null); setVideoErr(m); }}
+          onDone={(c) => { setTrim(null); setClip({ ...c, src: URL.createObjectURL(c.video), still: URL.createObjectURL(c.poster) }); }}
+        />
+      )}
       {sheet === "breed" && <BreedSheet options={breeds} value={f.breed} onPick={(v) => { set("breed", v); setSheet(null); }} onClose={() => setSheet(null)} />}
       {(sheet === "mom" || sheet === "siblings") && (
         <Sheet
