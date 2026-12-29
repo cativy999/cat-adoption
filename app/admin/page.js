@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import Header from "@/components/Header";
 import FosterApplicants from "@/components/FosterApplicants";
@@ -10,7 +11,7 @@ const when = (d) => new Date(d).toLocaleString("en-US", { month: "short", day: "
 const LIST = { cat: "Cats", dog: "Dogs" };
 
 export default function Admin() {
-  const { profile, loading } = useAuth();
+  const { user, profile, loading } = useAuth();
   const [data, setData] = useState(null);
   const [err, setErr] = useState("");
   const [who, setWho] = useState("team"); // which logins to show: "team" (admin and fosters) or "members"
@@ -21,7 +22,14 @@ export default function Admin() {
   }, [profile]);
 
   if (loading) return <main><Header back="/" line title="Admin" /><div className="empty">Loading…</div></main>;
-  if (!profile?.is_admin) return <main><Header back="/" line title="Admin" /><div className="empty">This page is for admins only.</div></main>;
+  if (!user) return (
+    <main>
+      <Header back="/" line title="Admin" />
+      <div className="empty">You&apos;re logged out. Log in to see the numbers.<br /><Link className="btn" style={{ marginTop: 20 }} href="/login?next=/admin">Log in</Link></div>
+    </main>
+  );
+  if (!profile) return <main><Header back="/" line title="Admin" /><div className="empty">Loading…</div></main>;
+  if (!profile.is_admin) return <main><Header back="/" line title="Admin" /><div className="empty">This page is for admins only.</div></main>;
 
   const v = data?.visits || {}, l = data?.logins, w = data?.waitlist;
   const team = (l?.recent || []).filter((u) => u.role !== "Member");

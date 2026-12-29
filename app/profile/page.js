@@ -69,7 +69,7 @@ export default function Profile() {
   }
 
   async function logout() {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" }); // this device only
     router.push("/");
   }
 

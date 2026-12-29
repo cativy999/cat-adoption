@@ -19,7 +19,7 @@ export default function Header({ back, line = false, title, backOnly = false }) 
   const role = profile ? [profile.is_foster || profile.is_admin ? "Foster" : null, profile.is_admin ? "Admin" : null].filter(Boolean).join(" · ") || "Member" : "";
 
   async function logout() {
-    await supabase?.auth.signOut();
+    await supabase?.auth.signOut({ scope: "local" }); // this device only
     setOpen(false);
     router.push("/");
   }
