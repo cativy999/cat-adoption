@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Header from "@/components/Header";
 import PetPhoto from "@/components/PetPhoto";
 import { Icon, PawWalk } from "@/components/ui";
@@ -11,18 +11,8 @@ import { CATEGORIES, dateShort } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
 import "./home.css";
 
-const COPIES = 5;
-const STEP = 218; // 286 card - 2*34 overlap
-const N = CATEGORIES.length;
-const START = N * 2; // middle copy, so you can swipe either way
-// Desktop fan order: Kittens sit in the middle, since there are usually the most.
-const FAN = ["cats", "kittens", "puppies", "dogs"].map((s) => CATEGORIES.find((c) => c.slug === s));
-const LOOP = Array.from({ length: COPIES * N }, (_, i) => ({ ...CATEGORIES[i % N], key: i }));
-
 export default function Home() {
   const router = useRouter();
-  const rail = useRef(null);
-  const [idx, setIdx] = useState(START);
   const [counts, setCounts] = useState({});
   const [updated, setUpdated] = useState(null);
   const [walking, setWalking] = useState(null);
@@ -56,35 +46,7 @@ export default function Home() {
       });
   }, []);
 
-  useEffect(() => {
-    const el = rail.current;
-    if (el) el.scrollLeft = START * STEP;
-  }, []);
-
-  function onScroll() {
-    const el = rail.current;
-    const i = Math.round(el.scrollLeft / STEP);
-    if (i !== idx) setIdx(i);
-    clearTimeout(onScroll.t);
-    onScroll.t = setTimeout(() => {
-      const j = Math.round(el.scrollLeft / STEP);
-      if (j < N || j > COPIES * N - N - 1) {
-        const k = j < N ? j + START : j - START;
-        el.classList.add("jump"); // swap to the matching copy without any visible motion
-        el.style.scrollSnapType = "none";
-        el.scrollLeft = k * STEP;
-        el.style.scrollSnapType = "";
-        setIdx(k);
-        setTimeout(() => el.classList.remove("jump"), 60);
-      }
-    }, 140);
-  }
-
-  function go(cat, i) {
-    if (i !== undefined && i !== idx) {
-      rail.current?.scrollTo({ left: i * STEP, behavior: "smooth" });
-      return;
-    }
+  function go(cat) {
     setWalking(cat.slug);
     setTimeout(() => router.push(`/list/${cat.slug}`), 950);
   }
@@ -117,18 +79,9 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="rail" ref={rail} onScroll={onScroll}>
-        {LOOP.map((c, i) => (
-          <Card key={c.key} n={counts[c.slug]} c={c} cls={(i === idx ? "on" : i < idx ? "left" : "right") + (walking && i === idx ? " press" : "")} onClick={() => go(c, i)} />
-        ))}
-      </div>
-      <div className="dots" aria-hidden="true">
-        {CATEGORIES.map((c, i) => <span key={c.slug} className={idx % N === i ? "on" : ""} />)}
-      </div>
-
-      <div className="fan">
-        {FAN.map((c, i) => (
-          <Card key={c.slug} n={counts[c.slug]} c={c} cls={i === 0 ? "left" : i === N - 1 ? "right" : "on"} onClick={() => go(c)} />
+      <div className="pair">
+        {CATEGORIES.map((c) => (
+          <Card key={c.slug} n={counts[c.slug]} c={c} cls={walking === c.slug ? "press" : ""} onClick={() => go(c)} />
         ))}
       </div>
 

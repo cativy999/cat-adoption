@@ -4,7 +4,7 @@
 .admin .note { color: var(--soft); font-size: 14px; line-height: 1.5; }
 .admin code { background: var(--fill); padding: 1px 6px; border-radius: 6px; font-size: 13px; }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.tiles.small { margin-top: 10px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tiles.small { margin-top: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tiles.small .tile b { font-size: 20px; }
 @media (min-width: 700px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .tile { border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 2px; }

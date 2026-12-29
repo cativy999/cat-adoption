@@ -2,7 +2,7 @@
 
 Live site: https://cat-adoption-petsmart.vercel.app
 
-Adoptable kittens, cats and dogs from our volunteer foster homes. Mobile-first website built with Next.js and Supabase, hosted on Vercel.
+Adoptable kittens and puppies from our volunteer foster homes. Mobile-first website built with Next.js and Supabase, hosted on Vercel.
 
 - **Anyone** can browse animals and look one up by pet ID (like `K7Q2`).
 - **Logged-in people** can comment and message a foster. The foster gets an email about each comment, and people in a conversation get one about each reply (uses the same Vercel settings as the [waiting list](supabase/WAITLIST-SETUP.md)).
@@ -43,8 +43,8 @@ Then open http://localhost:3000.
 ## Pages
 | Path | What it is |
 | --- | --- |
-| `/` | Home: photo deck (Kittens, Adult cats, Dogs) and pet ID search |
-| `/list/kittens` · `/list/adult-cats` · `/list/dogs` | List with quick chips and filters |
+| `/` | Home: two photo cards (Kittens, Puppies) and pet ID search |
+| `/list/kittens` · `/list/puppies` | List with quick chips and filters |
 | `/animal/K7Q2` | Animal page: photos, facts, foster, comments, message |
 | `/login` | Continue with Google, or get an email login link (no password) |
 | `/profile` | Profile, my animals, foster request, admin approvals |
@@ -53,4 +53,4 @@ Then open http://localhost:3000.
 | `/kitten-kit` | Kitten starter kit, linked from kitten profiles. The items and links are in `lib/kits.js` |
 | `/add` · `/add?edit=K7Q2` | Add or edit an animal (fosters only) |
 
-Kittens are cats under 1 year, worked out from their birthday, so they move to Adult cats by themselves.
+Every cat is listed under Kittens and every dog under Puppies, with their age on the card. Old links (`/list/cats`, `/list/adult-cats`, `/list/dogs`) open the matching list.

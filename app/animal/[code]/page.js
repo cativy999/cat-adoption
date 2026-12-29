@@ -11,7 +11,7 @@ import QrModal, { QR_ICON, SITE } from "@/components/QrModal";
 import { EYE } from "@/components/AnimalCard";
 import { Avatar, CareIcon, Icon, Sheet, StatusChip, Trait } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
-import { ageText, categoryOf, sexText, timeAgo, dateShort, ynText, locationsOf, MEET_HOURS, SWATCH, FEES } from "@/lib/pets";
+import { ageText, categoryOf, isYoung, sexText, timeAgo, dateShort, ynText, locationsOf, MEET_HOURS, SWATCH, FEES } from "@/lib/pets";
 import { supabase } from "@/lib/supabase";
 import { getContact } from "@/lib/contact";
 import { KITTEN_KIT } from "@/lib/kits";
@@ -377,7 +377,7 @@ export default function AnimalPage() {
             <MeetHint locs={locationsOf(a)} who={fosterName} name={a.name} />
           </div>
 
-          {categoryOf(a).slug === "kittens" && a.birthday && (
+          {a.species === "cat" && isYoung(a) && (
             <Link href={KITTEN_KIT.path} className="kit-line" onClick={() => track("kit_open")}>
               <span className="kit-line-text">
                 <span>First time with a kitten?<b>See the starter kit{Icon.chevron(16)}</b></span>

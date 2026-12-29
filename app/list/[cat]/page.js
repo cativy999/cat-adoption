@@ -64,7 +64,8 @@ export default function List() {
   const all = useMemo(() => (everyone ? everyone.filter(category.test) : null), [everyone, category]);
 
   function goTo(i) {
-    const n = (i + CATEGORIES.length) % CATEGORIES.length;
+    const n = Math.max(0, Math.min(CATEGORIES.length - 1, i));
+    if (n === idx) return;
     setIdx(n);
     window.history.replaceState(null, "", `/list/${CATEGORIES[n].slug}`);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -137,7 +138,7 @@ export default function List() {
               <div className="empty">
                 <img className={"empty-pixel " + category.species} src={`/img/pixel-${category.species}.svg`} alt="" />
                 {all.length === 0 ? (
-                  <>No {category.name.toLowerCase()} right now.<br />Check back soon!<WaitlistInline key={category.slug} slug={category.slug} onToast={setToast} /></>
+                  <>No {category.name.toLowerCase()} right now.<br />Check back soon!<WaitlistInline key={category.slug} species={category.species} onToast={setToast} /></>
                 ) : (
                   <>No {category.name.toLowerCase()} match these filters right now.<br /><button className="link" style={{ marginTop: 12 }} onClick={() => setF(EMPTY)}>Clear filters</button></>
                 )}
@@ -146,7 +147,7 @@ export default function List() {
             <div className="grid" key={category.slug}>{shown.map((a, i) => {
               // Waiting-list card after the first 3 full rows, then every 6 rows (or at the end of a short list).
               const n = i + 1, first = 3 * cols, card = n === first || (n > first && (n - first) % (6 * cols) === 0) || (n === shown.length && shown.length >= 2 && shown.length < first);
-              return card ? [<AnimalCard key={a.id} a={a} />, <WaitlistCard key={"wl" + n} slug={category.slug} onToast={setToast} />] : <AnimalCard key={a.id} a={a} />;
+              return card ? [<AnimalCard key={a.id} a={a} />, <WaitlistCard key={"wl" + n} species={category.species} onToast={setToast} />] : <AnimalCard key={a.id} a={a} />;
             })}</div>
             {homed.length > 0 && (
               <div className="homed">
@@ -174,7 +175,7 @@ export default function List() {
           {panel}
         </Sheet>
       )}
-      {all && all.length > 0 && <WaitlistBar slug={category.slug} onToast={setToast} />}
+      {all && all.length > 0 && <WaitlistBar species={category.species} onToast={setToast} />}
       {toast && <div className="toast" role="status" key={toast} onAnimationEnd={() => setToast("")}>{toast}</div>}
     </main>
   );

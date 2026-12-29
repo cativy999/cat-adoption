@@ -26,7 +26,7 @@ export default function Header({ back, line = false, title, backOnly = false }) 
 
   async function shareSite() {
     const url = window.location.origin;
-    const data = { title: "Foster to Forever", text: "Adoptable kittens, cats & dogs from our volunteer fosters. Meet them at PetSmart Hawthorne & Redondo.", url };
+    const data = { title: "Foster to Forever", text: "Adoptable kittens & puppies from our volunteer fosters. Meet them at PetSmart Hawthorne & Redondo.", url };
     try {
       if (navigator.share) return await navigator.share(data);
       await navigator.clipboard.writeText(url);
@@ -57,9 +57,7 @@ export default function Header({ back, line = false, title, backOnly = false }) 
         <div className="hdr-right">
           <nav className="dlinks" aria-label="Main">
             <Link href="/list/kittens">Kittens</Link>
-            <Link href="/list/cats">Cats</Link>
             <Link href="/list/puppies">Puppies</Link>
-            <Link href="/list/dogs">Dogs</Link>
             {user ? null : <Link href="/login">Log in</Link>}
           </nav>
           {canAdd(profile) && (
@@ -107,9 +105,7 @@ export default function Header({ back, line = false, title, backOnly = false }) 
           <nav style={{ padding: "8px 24px", display: "flex", flexDirection: "column" }} onClick={(e) => e.target.closest("a") && setOpen(false)}>
             <Link href="/">Home</Link>
             <Link href="/list/kittens">Kittens</Link>
-            <Link href="/list/cats">Cats</Link>
             <Link href="/list/puppies">Puppies</Link>
-            <Link href="/list/dogs">Dogs</Link>
             {user && <Link href="/profile">{canAdd(profile) ? "My animals & profile" : "My profile"}</Link>}
             {profile?.is_admin && <Link href="/admin">Admin</Link>}
             {user && (

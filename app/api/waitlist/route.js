@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
-import { CATEGORIES } from "@/lib/pets";
+import { emailListsOf } from "@/lib/pets";
 import { adminDb, button, emailShell, esc, sendMail, SITE_URL, WAITLIST_SLUGS } from "@/lib/server";
 
-const NAMES = Object.fromEntries(CATEGORIES.map((c) => [c.slug, c.name.toLowerCase()]));
-const listText = (cats) => cats.map((c) => NAMES[c]).join(" and ");
+const listText = (saved) => emailListsOf(saved).map((l) => l.name.toLowerCase()).join(" and ");
 
 // Join the weekly waiting list. New or unconfirmed emails get a confirm link;
 // confirmed ones just get their lists updated.
