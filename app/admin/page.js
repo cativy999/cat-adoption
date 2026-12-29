@@ -31,7 +31,8 @@ export default function Admin() {
     <main className="admin">
       <Header back="/" line title="Admin" />
       <div className="wrap">
-        <FosterApplicants />
+        {data?.since && <p className="adm-since"><span className="adm-new">+1</span> Red means new since you last looked, {when(data.since)}.</p>}
+        <FosterApplicants since={data?.since} />
         {err && <div className="err" role="alert" style={{ marginTop: 16 }}>{err}</div>}
         {!data && !err && <div className="empty">Loading…</div>}
         {data && (
@@ -45,10 +46,10 @@ export default function Admin() {
               ) : (
                 <>
                   <div className="tiles">
-                    <Tile n={v.today} l="Today" />
-                    <Tile n={v.week} l="Last 7 days" />
-                    <Tile n={v.month} l="Last 30 days" />
-                    <Tile n={v.views7d} l="Page views, 7 days" />
+                    <Tile n={v.today} fresh={v.fresh.today} l="Today" />
+                    <Tile n={v.week} fresh={v.fresh.week} l="Last 7 days" />
+                    <Tile n={v.month} fresh={v.fresh.month} l="Last 30 days" />
+                    <Tile n={v.views7d} fresh={v.fresh.views7d} l="Page views, 7 days" />
                   </div>
                   <div className="adm-bars" aria-label="Visitors per day, last 14 days">
                     {v.daily.map((d) => (
@@ -62,7 +63,7 @@ export default function Admin() {
                   {v.pages.length > 0 && (
                     <>
                       <h3>Top pages, last 7 days</h3>
-                      <ShortTable rows={v.pages} row={(p) => <tr key={p.p}><td>{p.p}</td><td className="num">{p.n}</td></tr>} />
+                      <ShortTable rows={v.pages} isNew={(p) => p.fresh > 0} row={(p) => <tr key={p.p}><td>{p.p}</td><td className="num"><Num n={p.n} fresh={p.fresh} /></td></tr>} />
                     </>
                   )}
                 </>
@@ -81,7 +82,7 @@ export default function Admin() {
                     ["Tapped Text or Email", v.funnel.contactPeople],
                   ].map(([label, n], i, all) => (
                     <div key={label} className="step">
-                      <div className="step-top"><span>{label}</span><b>{n}</b></div>
+                      <div className="step-top"><span>{label}</span><b><Num n={n} fresh={v.funnel.fresh[i]} /></b></div>
                       <div className="step-bar"><span style={{ width: `${all[0][1] ? Math.max(2, (n / all[0][1]) * 100) : 0}%` }} /></div>
                       {i > 0 && <span className="step-pct">{all[i - 1][1] ? Math.round((n / all[i - 1][1]) * 100) : 0}% of the step before</span>}
                     </div>
@@ -97,7 +98,8 @@ export default function Admin() {
                     <ShortTable
                       head={<tr><th>Pet</th><th className="num">Message taps</th><th className="num">Text / Email</th></tr>}
                       rows={v.topPets}
-                      row={(p) => <tr key={p.pet}><td><a href={`/animal/${p.pet}`}>{p.pet}</a></td><td className="num">{p.msg}</td><td className="num">{p.contact}</td></tr>}
+                      isNew={(p) => p.newMsg + p.newContact > 0}
+                      row={(p) => <tr key={p.pet}><td><a href={`/animal/${p.pet}`}>{p.pet}</a>{p.adopted && <span className="sub">Adopted</span>}</td><td className="num"><Num n={p.msg} fresh={p.newMsg} /></td><td className="num"><Num n={p.contact} fresh={p.newContact} /></td></tr>}
                     />
                   </>
                 )}
@@ -109,10 +111,10 @@ export default function Admin() {
               {l.error ? <p className="note">{l.error}</p> : (
                 <>
                   <div className="tiles">
-                    <Tile n={l.accounts} l="Accounts" />
+                    <Tile n={l.accounts} fresh={l.fresh.accounts} l="Accounts" />
                     <Tile n={l.fosters} l="Fosters" />
-                    <Tile n={l.signedIn7d} l="Logged in, 7 days" />
-                    <Tile n={l.new7d} l="New, 7 days" />
+                    <Tile n={l.signedIn7d} fresh={l.fresh.signedIn} l="Logged in, 7 days" />
+                    <Tile n={l.new7d} fresh={l.fresh.accounts} l="New, 7 days" />
                   </div>
                   <h3>Latest logins</h3>
                   <div className="tabs">
@@ -124,7 +126,8 @@ export default function Admin() {
                       key={who}
                       head={<tr><th>Who</th><th>Last login</th><th>Joined</th></tr>}
                       rows={who === "team" ? team : members}
-                      row={(u) => <tr key={u.email}><td><b>{u.name || u.email}</b><span className="sub">{u.email}{u.role === "Member" ? "" : ` · ${u.role}`}</span></td><td>{when(u.last)}</td><td>{when(u.joined)}</td></tr>}
+                      isNew={(u) => u.isNew}
+                      row={(u) => <tr key={u.email}><td><b>{u.name || u.email}</b>{u.isNew && <NewTag />}<span className="sub">{u.email}{u.role === "Member" ? "" : ` · ${u.role}`}</span></td><td>{when(u.last)}</td><td>{when(u.joined)}</td></tr>}
                     />
                   )}
                 </>
@@ -136,13 +139,13 @@ export default function Admin() {
               {w.error ? <p className="note">{w.error}</p> : (
                 <>
                   <div className="tiles">
-                    <Tile n={w.active} l="On the list" />
-                    <Tile n={w.pending} l="Not confirmed yet" />
-                    <Tile n={w.new7d} l="Joined, 7 days" />
-                    <Tile n={w.unsubscribed} l="Unsubscribed" />
+                    <Tile n={w.active} fresh={w.fresh.active} l="On the list" />
+                    <Tile n={w.pending} fresh={w.fresh.pending} l="Not confirmed yet" />
+                    <Tile n={w.new7d} fresh={w.fresh.joined} l="Joined, 7 days" />
+                    <Tile n={w.unsubscribed} fresh={w.fresh.unsubscribed} l="Unsubscribed" />
                   </div>
                   <div className="tiles small">
-                    {Object.entries(LIST).map(([k, name]) => <Tile key={k} n={w.per[k]} l={name} />)}
+                    {Object.entries(LIST).map(([k, name]) => <Tile key={k} n={w.per[k]} fresh={w.fresh.per[k]} l={name} />)}
                   </div>
                   {v && !v.missing && !v.error && (
                     <p className="note">Pop-up bar, last 30 days: opened {v.waitlistEvents.waitlist_open || 0} times · closed {v.waitlistEvents.waitlist_dismiss || 0} · joined {v.waitlistEvents.waitlist_join || 0}</p>
@@ -153,7 +156,8 @@ export default function Admin() {
                       <ShortTable
                         head={<tr><th>Email</th><th>Lists</th><th>Joined</th></tr>}
                         rows={w.recent}
-                        row={(r) => <tr key={r.email}><td><b>{r.email}</b><span className="sub">{r.status}</span></td><td>{r.lists.join(", ")}</td><td>{when(r.joined)}</td></tr>}
+                        isNew={(r) => r.isNew}
+                        row={(r) => <tr key={r.email}><td><b>{r.email}</b>{r.isNew && <NewTag />}<span className="sub">{r.status}</span></td><td>{r.lists.join(", ")}</td><td>{when(r.joined)}</td></tr>}
                       />
                     </>
                   )}
@@ -168,20 +172,37 @@ export default function Admin() {
   );
 }
 
-// Shows the first 3 rows, with a button to open the rest.
-function ShortTable({ head, rows, row, first = 3 }) {
+// Shows the first 3 rows, with a button to open the rest. The button says so when a hidden row has something new.
+function ShortTable({ head, rows, row, isNew, first = 3 }) {
   const [open, setOpen] = useState(false);
+  const hidden = open ? 0 : rows.slice(first).filter(isNew).length;
   return (
     <>
       <table>
         {head && <thead>{head}</thead>}
         <tbody>{(open ? rows : rows.slice(0, first)).map(row)}</tbody>
       </table>
-      {rows.length > first && <button className="link adm-more" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Show less" : `Show all ${rows.length}`}</button>}
+      {rows.length > first && (
+        <button className="adm-more" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <span className="link">{open ? "Show less" : `Show all ${rows.length}`}</span>
+          {hidden > 0 && <span className="adm-new">{hidden} with new</span>}
+        </button>
+      )}
     </>
   );
 }
 
-function Tile({ n, l }) {
-  return <div className="tile"><b>{(n ?? 0).toLocaleString()}</b><span>{l}</span></div>;
+function Tile({ n, l, fresh }) {
+  return <div className="tile"><b><Num n={n} fresh={fresh} /></b><span>{l}</span></div>;
+}
+
+// A number that turns red, with a "+2" tag, when it grew since the last look.
+function Num({ n, fresh }) {
+  const text = (n ?? 0).toLocaleString();
+  if (!(fresh > 0)) return text;
+  return <span className="adm-up">{text}<span className="adm-new" aria-label={`${fresh} new`}>+{fresh.toLocaleString()}</span></span>;
+}
+
+function NewTag() {
+  return <span className="adm-new">New</span>;
 }
