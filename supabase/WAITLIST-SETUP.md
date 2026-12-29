@@ -23,7 +23,7 @@ The weekly "new pets" emails are sent from the site's Gmail through Vercel. Four
 - Empty listing pages show the sign-up under the pixel pet.
 - Each new email gets a confirm link. Only confirmed emails get the weekly email.
 - Every Saturday morning (17:00 UTC, `vercel.json`), each confirmed person gets one email with the pets posted that week
-  on their lists (kittens, cats, puppies, dogs). Nobody gets an email in a week with nothing new.
+  on their lists (cats, dogs, or both). Nobody gets an email in a week with nothing new.
 - Every email has an Unsubscribe link (and Gmail's built-in unsubscribe button).
 
 ## Test it with your own email

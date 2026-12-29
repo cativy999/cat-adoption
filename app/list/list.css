@@ -22,7 +22,7 @@
 .homed .pcard .ph img { filter: saturate(.85); }
 
 
-/* Kittens / Adult cats / Dogs as the page title */
+/* Kittens / Puppies as the page title */
 .cat-switch { display: flex; gap: 18px; padding-top: 18px; overflow-x: auto; scrollbar-width: none; }
 .cat-switch::-webkit-scrollbar { display: none; }
 .cat-switch button { all: unset; cursor: pointer; flex: none; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: #c4c4c4; transition: color .4s ease; }
@@ -65,3 +65,5 @@
 .wl-card-sub { display: block; color: var(--soft); font-size: 13px; margin-top: 2px; }
 .wl-card-go { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; font-size: 14px; flex: none; }
 .wl-card .wl-form { max-width: 420px; }
+.wl-pick { display: flex; gap: 20px; }
+.wl-pick .wl-both { min-height: 32px; color: #000; font-size: 14px; }

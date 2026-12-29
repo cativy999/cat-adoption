@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { EMAIL_LISTS, emailListsOf } from "@/lib/pets";
 import { adminDb } from "@/lib/server";
 
 export const dynamic = "force-dynamic";
@@ -48,14 +49,14 @@ async function waitlistStats(db) {
   const { data, error } = await db.from("waitlist").select("email,categories,confirmed_at,unsubscribed_at,created_at").order("created_at", { ascending: false });
   if (error) return { error: error.message };
   const active = data.filter((r) => r.confirmed_at && !r.unsubscribed_at);
-  const per = Object.fromEntries(["kittens", "cats", "puppies", "dogs"].map((c) => [c, active.filter((r) => r.categories.includes(c)).length]));
+  const per = Object.fromEntries(EMAIL_LISTS.map((l) => [l.species, active.filter((r) => emailListsOf(r.categories).includes(l)).length]));
   return {
     active: active.length,
     pending: data.filter((r) => !r.confirmed_at && !r.unsubscribed_at).length,
     unsubscribed: data.filter((r) => r.unsubscribed_at).length,
     new7d: data.filter((r) => new Date(r.created_at) > ago(7)).length,
     per,
-    recent: data.map((r) => ({ email: r.email, lists: r.categories, joined: r.created_at, status: r.unsubscribed_at ? "Unsubscribed" : r.confirmed_at ? "Confirmed" : "Not confirmed" })),
+    recent: data.map((r) => ({ email: r.email, lists: emailListsOf(r.categories).map((l) => l.name), joined: r.created_at, status: r.unsubscribed_at ? "Unsubscribed" : r.confirmed_at ? "Confirmed" : "Not confirmed" })),
   };
 }
 

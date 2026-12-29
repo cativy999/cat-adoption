@@ -82,8 +82,8 @@ export default function Apply() {
             <p className="apply-sub">A coordinator will text you at {f.phone} if there&apos;s a match.</p>
             <p className="apply-next">While you wait, see who needs a home:</p>
             <div className="apply-meet">
-              <Link className="btn" href="/list/cats">Meet the cats</Link>
-              <Link className="btn" href="/list/dogs">Meet the dogs</Link>
+              <Link className="btn" href="/list/kittens">Meet the kittens</Link>
+              <Link className="btn" href="/list/puppies">Meet the puppies</Link>
             </div>
           </div>
         ) : (

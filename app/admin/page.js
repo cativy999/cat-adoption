@@ -7,7 +7,7 @@ import { authFetch } from "@/lib/authFetch";
 import "./admin.css";
 
 const when = (d) => new Date(d).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles" });
-const LIST = { kittens: "Kittens", cats: "Cats", puppies: "Puppies", dogs: "Dogs" };
+const LIST = { cat: "Cats", dog: "Dogs" };
 
 export default function Admin() {
   const { profile, loading } = useAuth();
@@ -153,7 +153,7 @@ export default function Admin() {
                       <ShortTable
                         head={<tr><th>Email</th><th>Lists</th><th>Joined</th></tr>}
                         rows={w.recent}
-                        row={(r) => <tr key={r.email}><td><b>{r.email}</b><span className="sub">{r.status}</span></td><td>{r.lists.map((c) => LIST[c]).join(", ")}</td><td>{when(r.joined)}</td></tr>}
+                        row={(r) => <tr key={r.email}><td><b>{r.email}</b><span className="sub">{r.status}</span></td><td>{r.lists.join(", ")}</td><td>{when(r.joined)}</td></tr>}
                       />
                     </>
                   )}

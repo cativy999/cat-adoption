@@ -280,9 +280,9 @@ export default function AddAnimal() {
         )}
 
         <div className="field">
-          <span className="lbl">Species</span>
+          <span className="lbl">Kitten or puppy <span className="opt">Any age</span></span>
           <div className="species">
-            {[["cat", "Cat", Icon.cat(30)], ["dog", "Dog", Icon.dog(30)]].map(([v, l, ic]) => (
+            {[["cat", "Kitten", Icon.cat(30)], ["dog", "Puppy", Icon.dog(30)]].map(([v, l, ic]) => (
               <button type="button" key={v} className={f.species === v ? "on" : ""} onClick={() => setF((s) => ({ ...s, species: v, breed: s.species === v ? s.breed : "", color: s.species === v ? s.color : "" }))}>{ic}{l}</button>
             ))}
           </div>

@@ -96,7 +96,7 @@ export default function Profile() {
         {foster && (
           <>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", marginTop: 28, padding: "18px 0", borderTop: "1px solid var(--line)", borderBottom: "1px solid var(--line)", textAlign: "center" }}>
-              {[[animals.length, "Animals"], [cats, "Cats"], [dogs, "Dogs"]].map(([n, l]) => (
+              {[[animals.length, "Animals"], [cats, "Kittens"], [dogs, "Puppies"]].map(([n, l]) => (
                 <div key={l}><div style={{ fontSize: 28, fontWeight: 800 }}>{n}</div><div style={{ fontSize: 13, color: "var(--soft)" }}>{l}</div></div>
               ))}
             </div>
@@ -106,7 +106,7 @@ export default function Profile() {
 
             <h2 style={{ fontSize: 20, fontWeight: 700, marginTop: 32 }}>My animals</h2>
             <div className="tabs" style={{ marginTop: 12 }}>
-              {[["all", "All"], ["cat", "Cats"], ["dog", "Dogs"]].map(([k, l]) => (
+              {[["all", "All"], ["cat", "Kittens"], ["dog", "Puppies"]].map(([k, l]) => (
                 <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>
               ))}
             </div>
