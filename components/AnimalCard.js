@@ -26,7 +26,7 @@ export default function AnimalCard({ a, hideFoster = false }) {
   return (
     <div className="pcard">
       <Link href={`/animal/${a.code}`} style={{ display: "block" }}>
-        <div className="ph">
+        <div className={"ph" + (a.video_url ? " film" : "")}>
           <CardPhotos photos={a.photos} name={a.name} />
           {a.video_url && <span className="play-dot" role="img" aria-label="Has a video">{PLAY(14)}</span>}
           {a.status === "soon" && <StatusChip status={a.status} />}
