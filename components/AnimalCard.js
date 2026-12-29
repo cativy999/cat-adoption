@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { Avatar, StatusChip } from "./ui";
 import AdoptedCorner from "./AdoptedCorner";
+import PetPhoto from "./PetPhoto";
 import { ageText, sexText } from "@/lib/pets";
 
 export const EYE = (s = 14) => (
@@ -48,15 +49,22 @@ export default function AnimalCard({ a, hideFoster = false }) {
 // Pets with several photos get a photo strip on their card. A sideways swipe jumps to the
 // next or previous photo (the photo doesn't follow the finger), and a swipe never counts as a
 // tap; a plain tap still follows the card's link. Desktop gets small arrows on hover.
-// One photo (or none) renders exactly as before.
+// Only the first photo loads with the list. The others wait for a swipe on that card, and from
+// then on the next one is always loaded ahead.
 function CardPhotos({ photos, name }) {
   const list = (photos || []).filter(Boolean);
   const [at, setAt] = useState(0);
+  const [seen, setSeen] = useState(0); // furthest photo reached
   const touch = useRef(null);
   const swiped = useRef(false);
-  if (list.length < 2) return list[0] ? <img src={list[0]} alt={name} loading="lazy" /> : null;
+  if (list.length < 2) return list[0] ? <PetPhoto src={list[0]} alt={name} loading="lazy" /> : null;
 
-  const show = (i) => setAt(Math.max(0, Math.min(list.length - 1, i)));
+  const show = (i) => {
+    const n = Math.max(0, Math.min(list.length - 1, i));
+    setAt(n);
+    setSeen((s) => Math.max(s, n));
+  };
+  const last = seen > 0 ? seen + 1 : 0;
   const go = (e, step) => {
     e.preventDefault();
     e.stopPropagation();
@@ -87,8 +95,9 @@ function CardPhotos({ photos, name }) {
     <>
       <div className="ph-rail" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onClickCapture={onClickCapture}>
         <div className="ph-track" style={{ transform: `translateX(${-at * 100}%)` }}>
-          {list.map((src, i) => (
-            <img key={src + i} src={src} alt={i === 0 ? name : `${name}, photo ${i + 1}`} loading={i === 0 ? "lazy" : "eager"} draggable={false} />
+          {list.map((src, i) => (i <= last
+            ? <PetPhoto key={src + i} src={src} alt={i === 0 ? name : `${name}, photo ${i + 1}`} loading={i === 0 ? "lazy" : "eager"} draggable={false} />
+            : <span key={src + i} />
           ))}
         </div>
       </div>

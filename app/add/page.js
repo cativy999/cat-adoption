@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import Header from "@/components/Header";
+import PetPhoto from "@/components/PetPhoto";
 import { Avatar, Icon, Sheet, Trait } from "@/components/ui";
 import { useAuth, canAdd } from "@/lib/auth";
 import { CAT_BREEDS, CAT_COLORS, DEFAULT_LOCATIONS, DOG_BREEDS, DOG_COLORS, LOCATIONS, MAX_PERSONALITY, PERSONALITY, STATUS, SWATCH } from "@/lib/pets";
@@ -407,7 +408,7 @@ export default function AddAnimal() {
                   else setSiblings((s) => (on ? s.filter((x) => x !== m.id) : [...s, m.id]));
                 }}>
                   <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                    {m.photos?.[0] ? <img src={m.photos[0]} alt="" style={{ width: 40, height: 40, borderRadius: 8, objectFit: "cover" }} /> : <span style={{ width: 40, height: 40, borderRadius: 8, border: "1px solid var(--line)" }} />}
+                    {m.photos?.[0] ? <PetPhoto src={m.photos[0]} style={{ width: 40, height: 40, borderRadius: 8, objectFit: "cover" }} /> : <span style={{ width: 40, height: 40, borderRadius: 8, border: "1px solid var(--line)" }} />}
                     <span><b>{m.name}</b> <span style={{ color: "var(--soft)", fontSize: 13 }}>· {m.code}</span></span>
                   </span>
                   {on && Icon.check(18)}

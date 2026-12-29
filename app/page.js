@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
+import PetPhoto from "@/components/PetPhoto";
 import { Icon, PawWalk } from "@/components/ui";
 import { takeNext } from "@/lib/afterLogin";
 import { useAuth } from "@/lib/auth";
@@ -143,7 +144,7 @@ export default function Home() {
         </form>
         {hit && (
           <Link className="idhit" href={`/animal/${hit.code}`}>
-            {hit.photos?.[0] ? <img src={hit.photos[0]} alt="" /> : <span style={{ width: 40, height: 40, borderRadius: 8, background: "var(--fill)" }} />}
+            {hit.photos?.[0] ? <PetPhoto src={hit.photos[0]} /> : <span style={{ width: 40, height: 40, borderRadius: 8, background: "var(--fill)" }} />}
             <span style={{ flex: 1, fontSize: 15 }}><strong>{hit.name}</strong> · {hit.code}</span>
             {Icon.chevron()}
           </Link>

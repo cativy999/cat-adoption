@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Header from "@/components/Header";
+import PetPhoto from "@/components/PetPhoto";
 import { Avatar, Icon, StatusChip } from "@/components/ui";
 import { useAuth, canAdd } from "@/lib/auth";
 import { authFetch } from "@/lib/authFetch";
@@ -200,7 +201,7 @@ function FamilyGroup({ g }) {
   return (
     <div className={"famgroup" + (open ? " open" : "")}>
       <button type="button" className="famgroup-h" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span className="famdots" aria-hidden="true">{g.slice(0, 4).map((a) => (a.photos?.[0] ? <img key={a.id} src={a.photos[0]} alt="" /> : <span key={a.id} />))}</span>
+        <span className="famdots" aria-hidden="true">{g.slice(0, 4).map((a) => (a.photos?.[0] ? <PetPhoto key={a.id} src={a.photos[0]} /> : <span key={a.id} />))}</span>
         <span style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
           <b style={{ color: "#000" }}>Family · {g.length}</b>
           <span className="famnames">{names}</span>
@@ -216,7 +217,7 @@ function Row({ a, mom }) {
   return (
     <div className="prow">
       <Link href={`/animal/${a.code}`} style={{ display: "flex", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
-        {a.photos?.[0] ? <img src={a.photos[0]} alt="" style={{ width: 56, height: 56, borderRadius: 8, objectFit: "cover" }} /> : <span style={{ width: 56, height: 56, borderRadius: 8, border: "1px solid var(--line)" }} />}
+        {a.photos?.[0] ? <PetPhoto src={a.photos[0]} style={{ width: 56, height: 56, borderRadius: 8, objectFit: "cover" }} /> : <span style={{ width: 56, height: 56, borderRadius: 8, border: "1px solid var(--line)" }} />}
         <div style={{ minWidth: 0 }}>
           <div style={{ fontWeight: 700 }}>{a.name} <span style={{ color: "var(--soft)", fontWeight: 600, fontSize: 13 }}>· {a.code}</span></div>
           <div style={{ fontSize: 13, color: "var(--soft)", marginTop: 2 }}>{ageText(a)}{mom ? ` · ${mom.name}'s baby` : ""}</div>
