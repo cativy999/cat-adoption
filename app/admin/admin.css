@@ -47,5 +47,11 @@
 .flink > span:first-child > * { display: block; }
 .flink-btns { display: flex; gap: 16px; flex: none; }
 /* "Show all" under a shortened list */
-.admin .adm-more { display: block; padding: 12px 0; font-size: 14px; }
+.admin .adm-more { all: unset; cursor: pointer; display: flex; align-items: center; padding: 12px 0; font-size: 14px; }
+.admin .adm-more:focus-visible { outline: 2px solid #000; outline-offset: 3px; }
 .admin .tabs { margin-bottom: 8px; }
+/* What's new since the last look: the number turns red and gets a "+2" tag */
+.adm-since { margin: 20px 0 -8px; color: var(--soft); font-size: 14px; line-height: 1.5; }
+.admin .adm-since .adm-new { margin: 0 4px 0 0; }
+.admin .adm-up { color: var(--red); font-size: inherit; white-space: nowrap; }
+.admin .adm-new { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 50px; background: var(--pink); color: var(--pink-ink); font-size: 12px; font-weight: 700; line-height: 20px; vertical-align: middle; white-space: nowrap; }

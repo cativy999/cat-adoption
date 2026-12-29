@@ -9,7 +9,7 @@ import { capacityText, homeText, SPECIES, telHref } from "@/lib/fosterApply";
 const day = (d) => new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Los_Angeles" });
 const linkFor = (token) => `${window.location.origin}/foster-list/${token}`;
 
-export default function FosterApplicants() {
+export default function FosterApplicants({ since }) {
   const [data, setData] = useState(null);
   const [picked, setPicked] = useState([]);
   const [made, setMade] = useState(null); // the link just created: { token, names }
@@ -88,7 +88,7 @@ export default function FosterApplicants() {
                 <label>
                   <input type="checkbox" checked={picked.includes(p.id)} onChange={() => toggle(p.id)} />
                   <span>
-                    <b>{p.name}</b>
+                    <b>{p.name}{since && new Date(p.created_at) > new Date(since) && <span className="adm-new">New</span>}</b>
                     <span>{SPECIES[p.species]} · room for {capacityText(p.capacity)} · {p.city}</span>
                     <span>At home: {homeText(p.home)}</span>
                     <span className="soft">Applied {day(p.created_at)}{sent ? ` · Shared ${day(sent.created_at)}` : ""}</span>
