@@ -129,6 +129,10 @@ alter table public.animals add column if not exists locations text[] not null de
 -- Personality chips (added later; safe to run again)
 alter table public.animals add column if not exists personality text[] not null default '{}';
 
+-- One short video per pet, plus the still picture shown before it plays.
+alter table public.animals add column if not exists video_url text;
+alter table public.animals add column if not exists video_poster text;
+
 -- ───────────── Comments ─────────────
 create table if not exists public.comments (
   id uuid primary key default gen_random_uuid(),

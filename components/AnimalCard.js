@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Avatar, StatusChip } from "./ui";
 import AdoptedCorner from "./AdoptedCorner";
 import PetPhoto from "./PetPhoto";
+import { PLAY } from "./PetVideo";
 import { ageText, sexText } from "@/lib/pets";
 
 export const EYE = (s = 14) => (
@@ -27,6 +28,7 @@ export default function AnimalCard({ a, hideFoster = false }) {
       <Link href={`/animal/${a.code}`} style={{ display: "block" }}>
         <div className="ph">
           <CardPhotos photos={a.photos} name={a.name} />
+          {a.video_url && <span className="play-dot" role="img" aria-label="Has a video">{PLAY(14)}</span>}
           {a.status === "soon" && <StatusChip status={a.status} />}
           {a.status === "adopted" && <AdoptedCorner />}
           {(likeCount(a) > 0 || viewCount(a) > 0) && (
