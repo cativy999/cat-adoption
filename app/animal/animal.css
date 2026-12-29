@@ -47,7 +47,6 @@
   .a-title { margin-top: 0; }
   .a-title h1 { font-size: 48px; }
   .a-side { display: block; position: sticky; top: 92px; }
-  .side-card { padding: 20px; border-radius: 12px; box-shadow: var(--shadow); }
 }
 @media (min-width: 900px) and (max-width: 1180px) {
   .a-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -130,3 +129,8 @@
   .kit-line:hover .kit-line-items span:nth-child(5) { animation-delay: .24s; }
 }
 @keyframes kit-hop { 40% { transform: translateY(-5px); } }
+
+/* Long pet names shorten with … instead of pushing past the button */
+.ask-btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.a-bar .ask-btn, .a-side .ask-btn { margin: 0 auto; }
+.a-bar .ask-btn { max-width: 480px; }
