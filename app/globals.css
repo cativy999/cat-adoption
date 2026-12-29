@@ -78,6 +78,7 @@ textarea.inp { height: auto; min-height: 110px; padding: 12px 14px; resize: vert
 /* photo strip on cards with several photos */
 .pcard .ph-rail { width: 100%; height: 100%; overflow: hidden; touch-action: pan-y; }
 .pcard .ph-track { display: flex; width: 100%; height: 100%; transition: transform .3s ease; }
+.pcard .ph-track > * { flex: none; width: 100%; height: 100%; background: var(--fill); }
 .pcard .ph-track img { flex: none; -webkit-user-drag: none; -webkit-touch-callout: none; user-select: none; }
 .pcard .ph-dots { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: 50px; background: rgba(0,0,0,.35); pointer-events: none; }
 .pcard .ph-dots span { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.6); transition: background .2s ease, transform .2s ease; }

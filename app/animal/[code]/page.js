@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import AdoptedCorner from "@/components/AdoptedCorner";
+import PetPhoto from "@/components/PetPhoto";
 import TransferPet from "@/components/TransferPet";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -49,6 +50,12 @@ export default function AnimalPage() {
   const [a, setA] = useState(undefined);
   const [comments, setComments] = useState([]);
   const [photo, setPhoto] = useState(0);
+  // Photos load one at a time: every one reached so far, plus the next as soon as the
+  // furthest one is in, so it's ready before the swipe.
+  const [seen, setSeen] = useState(0);
+  const [loaded, setLoaded] = useState({});
+  const wanted = (i) => i <= seen || (i === seen + 1 && loaded[seen]);
+  const photoDone = (i) => setLoaded((l) => ({ ...l, [i]: true }));
   const [contact, setContact] = useState(null);
   const [shared, setShared] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -183,6 +190,12 @@ export default function AnimalPage() {
     if (error) { setLiked(!next); setLikes((n) => n + (next ? -1 : 1)); }
   }
 
+  function onGalScroll(e) {
+    const n = Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth);
+    setPhoto(n);
+    setSeen((s) => Math.max(s, n));
+  }
+
   function onPhotoTap() {
     const now = Date.now();
     if (now - lastTap.current < 320) {
@@ -217,9 +230,9 @@ export default function AnimalPage() {
       <div className="a-layout">
         <section className="a-media">
           <div className="gal-wrap">
-          <div className="gal" ref={gal} onClick={onPhotoTap} onScroll={(e) => setPhoto(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
+          <div className="gal" ref={gal} onClick={onPhotoTap} onScroll={onGalScroll}>
             {photos.map((p, i) => (
-              <div className="slide" key={i}>{p ? <img src={p} alt={`${a.name} photo ${i + 1}`} /> : null}</div>
+              <div className="slide" key={i}>{p && wanted(i) ? <img src={p} alt={`${a.name} photo ${i + 1}`} onLoad={() => photoDone(i)} onError={() => photoDone(i)} /> : null}</div>
             ))}
           </div>
           {a.status === "adopted" && <AdoptedCorner pop={popCorner} />}
@@ -242,7 +255,7 @@ export default function AnimalPage() {
             <div className="thumbs">
               {photos.map((p, i) => (
                 <button key={i} className={i === photo ? "on" : ""} onClick={() => gal.current.scrollTo({ left: i * gal.current.clientWidth, behavior: "smooth" })} aria-label={`Photo ${i + 1}`}>
-                  <img src={p} alt="" />
+                  <PetPhoto src={p} loading="lazy" />
                 </button>
               ))}
             </div>
@@ -330,7 +343,7 @@ export default function AnimalPage() {
               <div className="famcards">
                 {[...(family.mom ? [[family.mom, "Mom"]] : []), ...family.siblings.map((m) => [m, "Sibling"]), ...family.babies.map((m) => [m, "Baby"])].map(([m, label]) => (
                   <Link key={m.id} href={`/animal/${m.code}`} className="famcard">
-                    {m.photos?.[0] ? <img src={m.photos[0]} alt="" loading="lazy" /> : <span className="ph0" />}
+                    {m.photos?.[0] ? <PetPhoto src={m.photos[0]} loading="lazy" /> : <span className="ph0" />}
                     <b>{m.name}</b>
                     <span className="soft">{label}</span>
                   </Link>
