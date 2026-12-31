@@ -271,7 +271,7 @@ export default function AnimalPage() {
             <button className={"pa" + (liked ? " on" : "")} onClick={() => toggleLike()} aria-pressed={liked} aria-label={liked ? "Remove heart" : "Give a heart"}>
               {HEART(liked)}{likes > 0 && <span>{likes}</span>}
             </button>
-            <button className="pa" onClick={share} aria-label={`Share ${a.name}`}>{Icon.share(20)}<span>{shared ? "Copied" : "Share"}</span></button>
+            <button className="pa" onClick={share} aria-label={shares > 0 ? `Share ${a.name}, ${shares} ${shares === 1 ? "share" : "shares"} so far` : `Share ${a.name}`}>{Icon.share(20)}<span>{shared ? "Copied" : shares > 0 ? shares.toLocaleString() : "Share"}</span></button>
           </div>
           </div>
           {slides.length > 1 && (
@@ -290,11 +290,10 @@ export default function AnimalPage() {
           <div className="a-title">
             <div>
               <h1>{a.name}</h1>
-              {(a.status !== "adopted" || views > 0 || shares > 0) && (
+              {(a.status !== "adopted" || views > 0) && (
                 <div className="a-sub">
                   {a.status !== "adopted" && <StatusChip status={a.status} />}
                   {views > 0 && <span className="views" title={`${views} views`}>{EYE(14)}{views.toLocaleString()} views</span>}
-                  {shares > 0 && <span className="views">{Icon.share(14)}{shares.toLocaleString()} {shares === 1 ? "share" : "shares"}</span>}
                 </div>
               )}
             </div>
