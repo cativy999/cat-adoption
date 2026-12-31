@@ -68,6 +68,7 @@ export default function AnimalPage() {
   const [place, setPlace] = useState(null);
   const [qr, setQr] = useState(false);
   const [views, setViews] = useState(null);
+  const [shares, setShares] = useState(0);
   const [toast, setToast] = useState("");
   const [adopting, setAdopting] = useState(false);
   const [popCorner, setPopCorner] = useState(false);
@@ -146,6 +147,12 @@ export default function AnimalPage() {
     });
   }, [a]);
 
+  // Asked for on its own, so the page still works before the shares column exists.
+  useEffect(() => {
+    if (!a) return;
+    supabase.from("animal_stats").select("shares").eq("animal_id", a.id).maybeSingle().then(({ data }) => setShares(Number(data?.shares) || 0));
+  }, [a]);
+
   if (a === undefined) return <main><Header back="/" /><div className="empty">Loading…</div></main>;
   if (a === null)
     return (
@@ -177,11 +184,16 @@ export default function AnimalPage() {
   }
 
   async function share() {
-    const url = window.location.href;
+    // ?via=share lets PostHog tell apart visits that came from a shared link.
+    const url = `${window.location.origin}/animal/${a.code}?via=share`;
     try {
       if (navigator.share) await navigator.share({ title: `${a.name} · ${a.code}`, url });
       else { await navigator.clipboard.writeText(url); setShared(true); setTimeout(() => setShared(false), 2000); }
-    } catch {}
+    } catch { return; } // closing the share menu isn't a share
+    track("pet_share");
+    // Counted once per person per pet, like views.
+    const { data, error } = await supabase.rpc("record_share", { p_animal: a.id, p_sharer: localStorage.getItem("viewer-id") });
+    if (!error && data != null) setShares(Number(data));
   }
 
   async function toggleLike(force) {
@@ -278,10 +290,11 @@ export default function AnimalPage() {
           <div className="a-title">
             <div>
               <h1>{a.name}</h1>
-              {(a.status !== "adopted" || views > 0) && (
+              {(a.status !== "adopted" || views > 0 || shares > 0) && (
                 <div className="a-sub">
                   {a.status !== "adopted" && <StatusChip status={a.status} />}
                   {views > 0 && <span className="views" title={`${views} views`}>{EYE(14)}{views.toLocaleString()} views</span>}
+                  {shares > 0 && <span className="views">{Icon.share(14)}{shares.toLocaleString()} {shares === 1 ? "share" : "shares"}</span>}
                 </div>
               )}
             </div>

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth, canAdd } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { Avatar, Icon, useScrollLock } from "./ui";
@@ -14,6 +14,9 @@ export default function Header({ back, line = false, title, backOnly = false }) 
   useScrollLock(open);
   const { user, profile } = useAuth();
   const router = useRouter();
+  // From a shared link there's no earlier page of ours to go back to, so offer the listing instead.
+  const [fromSite, setFromSite] = useState(false);
+  useEffect(() => { setFromSite(Boolean(window.__inSite) && window.location.pathname !== window.__entryPath); }, []);
   const [sharedSite, setSharedSite] = useState(false);
   const name = profile?.name || "";
   const role = profile ? [profile.is_foster || profile.is_admin ? "Foster" : null, profile.is_admin ? "Admin" : null].filter(Boolean).join(" · ") || "Member" : "";
@@ -40,9 +43,15 @@ export default function Header({ back, line = false, title, backOnly = false }) 
       <header className={"hdr" + (line ? " line" : "")}>
         <div className="hdr-left">
           {back && backOnly ? (
-            <button className="back-btn" onClick={() => (window.history.length > 1 ? router.back() : router.push(back))}>
-              {Icon.back(22)}<span>Back</span>
-            </button>
+            fromSite ? (
+              <button className="back-btn" onClick={() => router.back()}>
+                {Icon.back(22)}<span>Back</span>
+              </button>
+            ) : (
+              <Link className="back-btn" href={back}>
+                {Icon.back(22)}<span>Foster to Forever</span>
+              </Link>
+            )
           ) : (
             <>
               {back && (
