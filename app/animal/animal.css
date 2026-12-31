@@ -88,8 +88,8 @@
 .qr-btn:hover { background: var(--fill); color: #000; }
 .qr-btn:active { transform: scale(.92); }
 @keyframes qrIn { from { opacity: 0; transform: scale(.94); } }
-.views { display: inline-flex; align-items: center; gap: 4px; color: var(--soft); font-size: 13px; }
-.a-sub { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.views { display: inline-flex; align-items: center; gap: 4px; color: var(--soft); font-size: 13px; white-space: nowrap; }
+.a-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 .locbtn { position: relative; }
 .appt-tag { position: absolute; top: -7px; right: -6px; background: #e0245e; color: #fff; font-size: 9px; font-weight: 800; letter-spacing: .04em; line-height: 1; padding: 3px 5px; border-radius: 50px; box-shadow: 0 0 0 2px #fff; }
 .appt-tag.static { position: static; box-shadow: none; flex: none; }
