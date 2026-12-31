@@ -1,5 +1,11 @@
 import posthog from "posthog-js";
 
+// The header needs to know whether someone got here from inside the site or opened this page from a link.
+window.__entryPath = window.location.pathname;
+export function onRouterTransitionStart() {
+  window.__inSite = true;
+}
+
 // Public project token (safe to ship to the browser). Can be overridden in Vercel with NEXT_PUBLIC_POSTHOG_KEY.
 const key = process.env.NEXT_PUBLIC_POSTHOG_KEY || "phc_CTvGn5DMsn9AguKhApB7wozPECd7iiSounVT9Qbnrwjb";
 
