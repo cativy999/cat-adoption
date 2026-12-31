@@ -141,10 +141,9 @@ export default function AnimalPage() {
     let id = localStorage.getItem("viewer-id");
     if (!id) { id = crypto.randomUUID(); localStorage.setItem("viewer-id", id); }
     const show = (n) => n != null && setViews(Number(n));
-    supabase.rpc("record_view", { p_animal: a.id, p_viewer: id }).then((r) => {
-      if (!r.error) return show(r.data);
-      supabase.from("animal_stats").select("views").eq("animal_id", a.id).maybeSingle().then(({ data }) => show(data?.views));
-    });
+    const read = () => supabase.from("animal_stats").select("views").eq("animal_id", a.id).maybeSingle().then(({ data }) => show(data?.views));
+    if (localStorage.getItem("no-count")) { read(); return; }
+    supabase.rpc("record_view", { p_animal: a.id, p_viewer: id }).then((r) => (r.error ? read() : show(r.data)));
   }, [a]);
 
   // Asked for on its own, so the page still works before the shares column exists.
@@ -190,6 +189,7 @@ export default function AnimalPage() {
       if (navigator.share) await navigator.share({ title: `${a.name} · ${a.code}`, url });
       else { await navigator.clipboard.writeText(url); setShared(true); setTimeout(() => setShared(false), 2000); }
     } catch { return; } // closing the share menu isn't a share
+    if (localStorage.getItem("no-count")) return;
     track("pet_share");
     // Counted once per person per pet, like views.
     const { data, error } = await supabase.rpc("record_share", { p_animal: a.id, p_sharer: localStorage.getItem("viewer-id") });

@@ -149,8 +149,30 @@ async function visitStats(since) {
       funnel: { visitors: funnel[0], petViewers: funnel[1], messagePeople: funnel[2], messageTaps: funnel[3], contactPeople: funnel[4], contactTaps: funnel[5], fresh: funnel.slice(6, 10) },
       byMethod: Object.fromEntries(byMethod),
       topPets: topPets.map(([pet, msg, contact, newMsg, newContact]) => ({ pet, msg, contact, newMsg, newContact })),
+      // Asked for on its own: if it fails, the rest of the numbers still show.
+      shares: await q(`select replaceOne(properties.$pathname, '/animal/', '') as pet, event, properties.$geoip_city_name as city,
+                uniq(distinct_id), uniqIf(distinct_id, ${TODAY}), uniqIf(distinct_id, ${WEEK}), ${newPeople("1 = 1")}
+         from events where timestamp > now() - interval 30 day and properties.$pathname like '/animal/%'
+           and (event = 'pet_share' or (event = '$pageview' and properties.$current_url like '%via=share%'))
+         group by pet, event, city limit 2000`).then(shareStats).catch((e) => ({ error: e.message })),
     };
   } catch (e) {
     return { error: e.message };
   }
+}
+
+// One row per pet: who shared it and who opened a shared link, with the cities PostHog guessed for each.
+function shareStats(rows) {
+  const pets = {};
+  const total = { today: 0, week: 0, openedWeek: 0, freshToday: 0, freshWeek: 0, freshOpened: 0 };
+  for (const [pet, event, city, month, today, week, fresh] of rows) {
+    const p = (pets[pet] ||= { pet, shared: 0, opened: 0, newShared: 0, newOpened: 0, from: [], openedIn: [] });
+    const shared = event === "pet_share";
+    p[shared ? "shared" : "opened"] += month;
+    p[shared ? "newShared" : "newOpened"] += fresh;
+    if (city) p[shared ? "from" : "openedIn"].push(city);
+    if (shared) { total.today += today; total.week += week; total.freshToday += Math.min(today, fresh); total.freshWeek += Math.min(week, fresh); }
+    else { total.openedWeek += week; total.freshOpened += Math.min(week, fresh); }
+  }
+  return { ...total, pets: Object.values(pets).sort((a, b) => b.shared - a.shared || b.opened - a.opened) };
 }
