@@ -78,6 +78,42 @@ export default function Admin() {
               )}
             </section>
 
+            {v.shares && (
+              <section>
+                <h2>Shares</h2>
+                {v.shares.error ? <p className="note">PostHog didn&apos;t answer: {v.shares.error}</p> : (
+                  <>
+                    <div className="tiles">
+                      <Tile n={v.shares.today} fresh={v.shares.freshToday} l="Shared today" />
+                      <Tile n={v.shares.week} fresh={v.shares.freshWeek} l="Shared, 7 days" />
+                      <Tile n={v.shares.openedWeek} fresh={v.shares.freshOpened} l="Opened a shared link, 7 days" />
+                    </div>
+                    {v.shares.pets.length === 0 ? <p className="note">No shares yet.</p> : (
+                      <>
+                        <h3>Shared pets, last 30 days ({v.shares.pets.length})</h3>
+                        <ShortTable
+                          head={<tr><th>Pet</th><th className="num">Shared by</th><th className="num">Opened by</th></tr>}
+                          rows={v.shares.pets}
+                          isNew={(p) => p.newShared + p.newOpened > 0}
+                          row={(p) => (
+                            <tr key={p.pet}>
+                              <td><a href={`/animal/${p.pet}`}>{p.pet}</a>
+                                {p.from.length > 0 && <span className="sub">Shared from {p.from.join(", ")}</span>}
+                                {p.openedIn.length > 0 && <span className="sub">Opened in {p.openedIn.join(", ")}</span>}
+                              </td>
+                              <td className="num"><Num n={p.shared} fresh={p.newShared} /></td>
+                              <td className="num"><Num n={p.opened} fresh={p.newOpened} /></td>
+                            </tr>
+                          )}
+                        />
+                        <p className="note">Numbers are people. Cities are PostHog&apos;s guess from the internet connection.</p>
+                      </>
+                    )}
+                  </>
+                )}
+              </section>
+            )}
+
             {v.funnel && (
               <section>
                 <h2>Conversion, last 30 days</h2>
