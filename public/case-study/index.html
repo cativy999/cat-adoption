@@ -373,10 +373,10 @@ function burst(host, x, y, k, { count = 20, spread = 150, loop = false, up = fal
 var img=document.querySelector('img[src$="phone-add.webp"]');
 if(img&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   var host=img.parentNode,set=img.closest('.set'),press=document.createElement('i'),ring=document.createElement('i'),was=false;
-  press.className='press';ring.className='ring';host.appendChild(press);host.appendChild(ring);
+  press.className='press';ring.className='ring';host.appendChild(press);host.appendChild(ring);var clip=document.createElement('i');clip.style.cssText='position:absolute;pointer-events:none;overflow:hidden;left:4.94%;top:2.04%;width:90.12%;height:95.76%;border-radius:13%/6%;z-index:5';host.appendChild(clip);
   function tap(){var r=img.getBoundingClientRect();if(!set.classList.contains('on')||r.bottom<0||r.top>innerHeight)return;
     press.classList.remove('go');ring.classList.remove('go');void press.offsetWidth;press.classList.add('go');ring.classList.add('go');
-    var w=img.offsetWidth,h=img.offsetHeight;setTimeout(function(){burst(host,w*.5,h*.92,w/330,{count:20,spread:w*.75,up:true})},220)}
+    var w=img.offsetWidth,h=img.offsetHeight;setTimeout(function(){burst(clip,w*.451,h*.90,w/330,{count:20,spread:w*.62,up:true})},220)}
   var timer;new MutationObserver(function(){var on=set.classList.contains('on');if(on===was)return;was=on;clearInterval(timer);if(on){setTimeout(tap,600);timer=setInterval(tap,3600)}}).observe(set,{attributes:true,attributeFilter:['class']});
 }
 })()</script><style>.later{opacity:0;translate:0 36px;transition:opacity .7s,translate .7s cubic-bezier(.2,.8,.2,1)}.later.in{opacity:1;translate:0 0}</style><script>{
