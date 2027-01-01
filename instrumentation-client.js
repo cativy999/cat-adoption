@@ -2,8 +2,18 @@ import posthog from "posthog-js";
 
 // The header needs to know whether someone got here from inside the site or opened this page from a link.
 window.__entryPath = window.location.pathname;
-export function onRouterTransitionStart() {
+// If the connection stalls, a tapped link would otherwise wait forever and the page looks frozen.
+// Still on the same page after 8 seconds: open the link the ordinary way instead.
+let stuck;
+export function onRouterTransitionStart(href, type) {
   window.__inSite = true;
+  clearTimeout(stuck);
+  const from = window.location.pathname;
+  const to = new URL(href, window.location.href);
+  if (type === "traverse" || to.pathname === from) return;
+  stuck = setTimeout(() => {
+    if (window.location.pathname === from) window.location[type === "replace" ? "replace" : "assign"](to.href);
+  }, 8000);
 }
 
 // Public project token (safe to ship to the browser). Can be overridden in Vercel with NEXT_PUBLIC_POSTHOG_KEY.

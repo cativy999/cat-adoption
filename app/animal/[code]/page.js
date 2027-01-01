@@ -289,7 +289,7 @@ export default function AnimalPage() {
         <section className="a-info">
           <div className="a-title">
             <div>
-              <h1>{a.name}</h1>
+              <h1 className={a.name.split(/\s+/).some((w) => w.length > 10) ? "long" : undefined}>{a.name}</h1>
               {(a.status !== "adopted" || views > 0) && (
                 <div className="a-sub">
                   {a.status !== "adopted" && <StatusChip status={a.status} />}
