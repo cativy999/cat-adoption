@@ -18,13 +18,14 @@ export const SMALL_HEART = (s = 14) => (
   </svg>
 );
 
-// Sticker for pets with a video: a movie clapperboard with a white outline, so it shows on any photo.
+// Sticker for pets with a video: a movie clapperboard with "Video" under it, outlined in white so it shows on any photo.
 const CLAPPER = (
-  <svg viewBox="0 0 64 64" aria-hidden="true">
+  <svg viewBox="0 0 64 82" aria-hidden="true">
     <path d="M8 27h48v29H8zM6.5 18.5l45-12L54.5 17l-45 12z" fill="#fff" stroke="#fff" strokeWidth="8" strokeLinejoin="round" />
     <rect x="8" y="27" width="48" height="29" rx="3" fill="#111" />
     <path d="M6.5 18.5l45-12L54.5 17l-45 12z" fill="#111" />
     <path d="M14 16.5l8-2.1 5.5 9.8-8 2.1zM30 12.2l8-2.1 5.5 9.8-8 2.1zM27 34.5v14l12-7z" fill="#fff" />
+    <text x="32" y="76" textAnchor="middle" fontSize="18" fontWeight="800" fill="#111" stroke="#fff" strokeWidth="6" strokeLinejoin="round" paintOrder="stroke">Video</text>
   </svg>
 );
 

@@ -8,8 +8,8 @@
 .a-media .thumbs button { position: relative; }
 .play-dot { position: absolute; inset: 0; margin: auto; width: 26px; height: 26px; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; display: flex; align-items: center; justify-content: center; }
 /* On list cards: a clapperboard sticker in the corner */
-.pcard .clapper { position: absolute; right: 5px; top: 5px; width: 48px; height: 48px; transform: rotate(8deg); filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); pointer-events: none; }
-.pcard .clapper svg { display: block; width: 100%; height: 100%; }
+.pcard .clapper { position: absolute; right: 5px; top: 5px; width: 48px; transform: rotate(8deg); filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); pointer-events: none; }
+.pcard .clapper svg { display: block; width: 100%; height: auto; overflow: visible; }
 .pcard .ph:has(.adopted-corner) .clapper { left: 5px; right: auto; transform: rotate(-8deg); } /* the photo dots use the other corner */
 @media (max-width: 389px) { .pcard .ph:has(.status) .clapper { top: 34px; } } /* smallest phones: "Available soon" needs the top row */
 
