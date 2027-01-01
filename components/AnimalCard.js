@@ -18,14 +18,12 @@ export const SMALL_HEART = (s = 14) => (
   </svg>
 );
 
-// Sticker for pets with a video: a movie clapperboard with "Video" under it, outlined in white so it shows on any photo.
+// Movie clapperboard for pets with a video. It sits on a small white tile with "Video" under it.
 const CLAPPER = (
-  <svg viewBox="0 0 64 82" aria-hidden="true">
-    <path d="M8 27h48v29H8zM6.5 18.5l45-12L54.5 17l-45 12z" fill="#fff" stroke="#fff" strokeWidth="8" strokeLinejoin="round" />
+  <svg viewBox="5 5 54 53" aria-hidden="true">
     <rect x="8" y="27" width="48" height="29" rx="3" fill="#111" />
     <path d="M6.5 18.5l45-12L54.5 17l-45 12z" fill="#111" />
     <path d="M14 16.5l8-2.1 5.5 9.8-8 2.1zM30 12.2l8-2.1 5.5 9.8-8 2.1zM27 34.5v14l12-7z" fill="#fff" />
-    <text x="32" y="76" textAnchor="middle" fontSize="18" fontWeight="800" fill="#111" stroke="#fff" strokeWidth="6" strokeLinejoin="round" paintOrder="stroke">Video</text>
   </svg>
 );
 
@@ -39,7 +37,7 @@ export default function AnimalCard({ a, hideFoster = false }) {
       <Link href={`/animal/${a.code}`} style={{ display: "block" }}>
         <div className="ph">
           <CardPhotos photos={a.photos} name={a.name} />
-          {a.video_url && <span className="clapper" role="img" aria-label="Has a video">{CLAPPER}</span>}
+          {a.video_url && <span className="clapper" role="img" aria-label="Has a video">{CLAPPER}Video</span>}
           {a.status === "soon" && <StatusChip status={a.status} />}
           {a.status === "adopted" && <AdoptedCorner />}
           <NewTag a={a} />
