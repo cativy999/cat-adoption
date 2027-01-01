@@ -56,4 +56,4 @@
 .admin .adm-up { color: var(--red); font-size: inherit; white-space: nowrap; }
 .admin .adm-new { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 50px; background: var(--pink); color: var(--pink-ink); font-size: 12px; font-weight: 700; line-height: 20px; vertical-align: middle; white-space: nowrap; }
 /* Top pages: the whole left side of the row opens the page */
-.admin .adm-page { display: block; margin: -10px 0; padding: 12px 0; overflow-wrap: anywhere; }
+.admin .adm-page { display: block; margin: -10px 0; padding: 10px 0; overflow-wrap: anywhere; }
