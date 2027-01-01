@@ -12,6 +12,17 @@ export function Avatar({ src, name, size = 32, grey = false }) {
   );
 }
 
+// While the profile loads, or a way out if it couldn't.
+export function ProfileLoading({ failed, retry }) {
+  if (!failed) return <div className="empty">Loading…</div>;
+  return (
+    <div className="empty">
+      <p>Couldn&apos;t load this. Check your connection.</p>
+      <button type="button" className="btn" style={{ marginTop: 14 }} onClick={retry}>Try again</button>
+    </div>
+  );
+}
+
 export function StatusChip({ status }) {
   const label = status === "soon" ? "Available soon" : status === "adopted" ? "Adopted" : "Available";
   return <span className={"status " + (status || "available")}>{label}</span>;
@@ -96,13 +107,20 @@ export function Trait({ t, on = true, onClick }) {
 }
 
 // Stop the page behind a pop-up from scrolling (keeps sheets and bars steady on phones).
+// Pop-ups can stack (the menu with the QR code on top) and close in any order, so count them
+// and only let go when the last one closes. Otherwise the page can stay locked for good.
+let locks = 0;
+let unlock = null;
 export function useScrollLock(on = true) {
   useEffect(() => {
     if (!on) return;
-    const y = window.scrollY;
-    const b = document.body.style;
-    const prev = { position: b.position, top: b.top, width: b.width, overflow: b.overflow };
-    Object.assign(b, { position: "fixed", top: `-${y}px`, width: "100%", overflow: "hidden" });
-    return () => { Object.assign(b, prev); window.scrollTo(0, y); };
+    if (locks++ === 0) {
+      const y = window.scrollY;
+      const b = document.body.style;
+      const prev = { position: b.position, top: b.top, width: b.width, overflow: b.overflow };
+      Object.assign(b, { position: "fixed", top: `-${y}px`, width: "100%", overflow: "hidden" });
+      unlock = () => { Object.assign(b, prev); window.scrollTo(0, y); };
+    }
+    return () => { if (--locks === 0) unlock(); };
   }, [on]);
 }

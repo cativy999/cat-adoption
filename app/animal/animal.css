@@ -1,6 +1,6 @@
 .a-layout { padding-bottom: 24px; }
 .a-media { position: relative; }
-.gal { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.gal { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .gal::-webkit-scrollbar { display: none; }
 .slide { flex: none; width: 100%; aspect-ratio: 1 / 1; scroll-snap-align: center; background: var(--fill); }
 .slide img { width: 100%; height: 100%; object-fit: cover; }
@@ -8,7 +8,10 @@
 .thumbs { display: none; }
 .a-info { padding: 0 16px; }
 .a-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-top: 20px; }
-.a-title h1 { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
+.a-title > div:first-child { min-width: 0; }
+.a-title h1 { overflow-wrap: anywhere; font-size: 36px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
+/* A long word gets smaller type so it fits beside the ID without being cut in two. */
+.a-title h1.long { font-size: 30px; }
 .a-id { all: unset; cursor: pointer; text-align: right; border-radius: 8px; padding: 2px 0 2px 8px; font-size: 26px; font-weight: 800; letter-spacing: 0.02em; line-height: 1; }
 .a-id span { display: block; font-size: 11px; font-weight: 600; color: var(--soft); letter-spacing: 0; margin-bottom: 4px; }
 .a-foster { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 14px; }
@@ -96,6 +99,8 @@
 .appt-note { display: flex; gap: 8px; align-items: center; margin: 4px 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--pink); color: #8a2948; font-size: 14px; line-height: 1.45; }
 
 .adopt-btn { margin-top: 16px; }
+/* Long pet names wrap instead of making the page wider than the phone. */
+.btn.adopt-btn { height: auto; min-height: 52px; padding-top: 8px; padding-bottom: 8px; white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 1.25; }
 
 /* Admin: move a pet to another foster (components/TransferPet.js) */
 .transfer-btn { margin-top: 10px; }
@@ -118,9 +123,11 @@
 .kit-line-text > img { flex: 0 1 148px; min-width: 0; width: 148px; height: auto; }
 .kit-line-text > span { flex: none; }
 .kit-line-text b { display: flex; align-items: center; gap: 2px; font-size: 16px; font-weight: 700; }
-.kit-line-items { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 14px; }
-.kit-line-items span { aspect-ratio: 1; display: flex; padding: 14%; border-radius: 12px; background: #fff; }
-.kit-line-items img { width: 100%; height: 100%; }
+/* The pictures have no size of their own, and Safari then lets them push the boxes past the card:
+   fixed shares for the boxes, and pictures placed inside without affecting them. */
+.kit-line-items { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.kit-line-items span { position: relative; aspect-ratio: 1; border-radius: 12px; background: #fff; }
+.kit-line-items img { position: absolute; top: 14%; left: 14%; width: 72%; height: 72%; }
 @media (hover: hover) {
   .kit-line:hover .kit-line-items span { animation: kit-hop .45s ease both; }
   .kit-line:hover .kit-line-items span:nth-child(2) { animation-delay: .06s; }

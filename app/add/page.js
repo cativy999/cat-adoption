@@ -1,15 +1,16 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Header from "@/components/Header";
 import PetPhoto from "@/components/PetPhoto";
 import VideoTrimmer from "@/components/VideoTrimmer";
-import { Avatar, Icon, Sheet, Trait } from "@/components/ui";
+import { Avatar, Icon, ProfileLoading, Sheet, Trait } from "@/components/ui";
 import { useAuth, canAdd } from "@/lib/auth";
 import { CAT_BREEDS, CAT_COLORS, DEFAULT_LOCATIONS, DOG_BREEDS, DOG_COLORS, LOCATIONS, MAX_PERSONALITY, PERSONALITY, STATUS, SWATCH } from "@/lib/pets";
-import { supabase, uploadPhoto } from "@/lib/supabase";
+import { isOffline, supabase, uploadPhoto } from "@/lib/supabase";
 import { CLIP_SECONDS, deleteClip, openVideo, uploadClip, videoReady } from "@/lib/video";
+import { clearDraft, readDraft, writeDraft } from "@/lib/draft";
 import { burst } from "@/lib/confetti";
 import "./add.css";
 
@@ -38,7 +39,7 @@ function approxFrom(birthday) {
 
 export default function AddAnimal() {
   const router = useRouter();
-  const { user, profile, loading, refresh } = useAuth();
+  const { user, profile, loading, failed, refresh } = useAuth();
   const [f, setF] = useState(blank);
   const [editing, setEditing] = useState(null); // existing row
   const [sheet, setSheet] = useState(null); // 'breed' | 'color' | 'mom' | 'siblings'
@@ -50,6 +51,13 @@ export default function AddAnimal() {
   const [upBusy, setUpBusy] = useState(0);
   const [err, setErr] = useState("");
   const [done, setDone] = useState(null);
+  const [ready, setReady] = useState(false); // the form holds the right pet (or draft)
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [restored, setRestored] = useState(null); // the draft we brought back
+  const [newId, setNewId] = useState(() => crypto.randomUUID()); // picked here, so saving twice can't post a pet twice
+  const start = useRef(null); // the form before any changes
+  const keptSiblings = useRef(null);
+  const saved = useRef(false);
   const [videoOn, setVideoOn] = useState(false);
   const [trim, setTrim] = useState(null); // { file, opened } while picking the best seconds
   const [clip, setClip] = useState(null); // a new video, uploaded when the pet is saved
@@ -62,28 +70,59 @@ export default function AddAnimal() {
   const isDog = f.species === "dog";
 
   useEffect(() => {
-    if (!loading && !user) router.replace("/login?next=/add");
+    if (!loading && !user) router.replace(`/login?next=${encodeURIComponent("/add" + window.location.search)}`);
   }, [loading, user, router]);
 
-  useEffect(() => {
-    if (!supabase) return;
+  // Start from a saved pet or a blank form, then put back anything unfinished.
+  function begin(form, pet) {
+    start.current = form;
+    const d = readDraft(user.id, pet?.code, pet?.updated_at);
+    setEditing(pet || null);
+    setF(d ? { ...form, ...d.f } : form);
+    if (d) {
+      keptSiblings.current = d.siblings;
+      setSiblings(d.siblings);
+      if (d.id) setNewId(d.id);
+      setRestored(d);
+    }
+    setReady(true);
+  }
+
+  async function load() {
     const p = new URLSearchParams(window.location.search);
     const code = p.get("edit");
-    if (p.get("species") === "dog") set("species", "dog");
-    if (!code) return;
-    supabase.from("animals").select("*").eq("code", code.toUpperCase()).maybeSingle().then(({ data }) => {
-      if (!data) return;
-      setEditing(data);
-      setF({
-        ...blank,
-        ...Object.fromEntries(Object.entries(data).filter(([k]) => k in blank && data[k] != null)),
-        ageMode: data.birthday && !data.birthday_approx ? "birthday" : "approx",
-        birthday: data.birthday || "",
-        locations: data.locations?.length ? data.locations : DEFAULT_LOCATIONS,
-        ...(data.birthday && data.birthday_approx ? approxFrom(data.birthday) : {}),
-      });
-    });
-  }, []);
+    if (!code) return begin(p.get("species") === "dog" ? { ...blank, species: "dog" } : blank);
+    setLoadFailed(false);
+    const { data } = await supabase.from("animals").select("*").eq("code", code.toUpperCase()).maybeSingle();
+    if (!data) return setLoadFailed(true);
+    begin({
+      ...blank,
+      ...Object.fromEntries(Object.entries(data).filter(([k]) => k in blank && data[k] != null)),
+      ageMode: data.birthday && !data.birthday_approx ? "birthday" : "approx",
+      birthday: data.birthday || "",
+      locations: data.locations?.length ? data.locations : DEFAULT_LOCATIONS,
+      ...(data.birthday && data.birthday_approx ? approxFrom(data.birthday) : {}),
+    }, data);
+  }
+  useEffect(() => { if (supabase && user) load(); }, [user?.id]);
+
+  // Keep a draft on this device while there are unsaved changes.
+  useEffect(() => {
+    if (!ready || !user || saved.current) return;
+    const same = JSON.stringify(f) === JSON.stringify(start.current) && [...siblings].sort().join() === [...prevSiblings].sort().join();
+    if (same) clearDraft(user.id, editing?.code);
+    else writeDraft(user.id, editing?.code, { f, siblings, id: newId, base: editing?.updated_at ?? null, video: Boolean(clip) });
+  }, [ready, user, f, siblings, prevSiblings, editing, newId, clip]);
+
+  function startOver() {
+    keptSiblings.current = null;
+    setF(start.current);
+    setSiblings(prevSiblings);
+    setClip(null);
+    setNewId(crypto.randomUUID());
+    setTouched(false);
+    setRestored(null);
+  }
 
   useEffect(() => {
     if (!supabase || !user) return;
@@ -93,11 +132,12 @@ export default function AddAnimal() {
   useEffect(() => {
     if (!editing || !mine.length) return;
     const sib = mine.filter((m) => m.id !== editing.id && editing.litter_id && m.litter_id === editing.litter_id).map((m) => m.id);
-    setSiblings(sib);
+    setSiblings(keptSiblings.current || sib);
     setPrevSiblings(sib);
   }, [editing, mine]);
 
-  if (loading || !profile) return <main><Header back="/" /><div className="empty">Loading…</div></main>;
+  if (loading || !profile) return <main><Header back="/" /><ProfileLoading failed={failed} retry={refresh} /></main>;
+  if (!ready) return <main><Header back="/profile" /><ProfileLoading failed={loadFailed} retry={load} /></main>;
   // Posting a first pet is what makes someone a foster: there's no switch to turn on.
   const firstPet = !canAdd(profile) && (!editing || editing.foster_id === user.id);
   const nameBad = touched && !f.name.trim();
@@ -130,8 +170,16 @@ export default function AddAnimal() {
   const movePhoto = (i) => setF((s) => { const p = [...s.photos]; const [x] = p.splice(i, 1); p.unshift(x); return { ...s, photos: p }; });
   const dropPhoto = (i) => setF((s) => ({ ...s, photos: s.photos.filter((_, j) => j !== i) }));
 
+  // Whatever goes wrong, give the button back so they can try again.
   async function save(e) {
     e.preventDefault();
+    try { await savePet(); }
+    catch (x) { setErr(problem(x)); }
+    setBusy(false);
+  }
+  const problem = (x) => (isOffline(x) ? "Couldn't reach the site, so this isn't saved yet. Everything you wrote is kept. Check your connection and tap Save again." : x.message);
+
+  async function savePet() {
     setTouched(true);
     if (!f.name.trim()) { document.getElementById("name")?.focus(); return; }
     setBusy(true); setErr("");
@@ -156,20 +204,24 @@ export default function AddAnimal() {
       const { data: me, error } = await supabase.from("profiles").update({ is_foster: true }).eq("id", user.id).select("is_foster");
       if (error || !me?.[0]?.is_foster) { setBusy(false); if (fresh) deleteClip(fresh.video_url, fresh.video_poster); return setErr("Couldn't save that. Please try again."); }
     }
-    const q = editing
-      ? supabase.from("animals").update(row).eq("id", editing.id).select().single()
-      : supabase.from("animals").insert({ ...row, foster_id: user.id }).select().single();
-    let { data, error } = await q;
+    const update = (id) => supabase.from("animals").update(row).eq("id", id).select().single();
+    const send = async () => {
+      if (editing) return update(editing.id);
+      const r = await supabase.from("animals").insert({ ...row, id: newId, foster_id: user.id }).select().single();
+      // An earlier try did get through and only its reply was lost: update that pet.
+      return r.error?.code === "23505" && /pkey/.test(r.error.message) ? update(newId) : r;
+    };
+    let { data, error } = await send();
     // Database not updated for locations yet: save everything else.
     if (error && /locations/.test(error.message)) {
       delete row.locations;
-      ({ data, error } = await (editing
-        ? supabase.from("animals").update(row).eq("id", editing.id).select().single()
-        : supabase.from("animals").insert({ ...row, foster_id: user.id }).select().single()));
+      ({ data, error } = await send());
     }
-    if (error && firstPet) await supabase.from("profiles").update({ is_foster: false }).eq("id", user.id);
+    if (error && firstPet && !isOffline(error)) await supabase.from("profiles").update({ is_foster: false }).eq("id", user.id);
     setBusy(false);
-    if (error) { if (fresh) deleteClip(fresh.video_url, fresh.video_poster); return setErr(error.message); }
+    if (error) { if (fresh && !isOffline(error)) deleteClip(fresh.video_url, fresh.video_poster); return setErr(problem(error)); }
+    saved.current = true;
+    clearDraft(user.id, editing?.code);
     if (videoOn && editing?.video_url && editing.video_url !== row.video_url) deleteClip(editing.video_url, editing.video_poster);
     if (firstPet) refresh();
     if (litter && siblings.length) await supabase.from("animals").update({ litter_id: litter }).in("id", siblings);
@@ -190,6 +242,7 @@ export default function AddAnimal() {
     if (!editing || !window.confirm(`Delete ${editing.name}? This can't be undone.`)) return;
     const { error } = await supabase.from("animals").delete().eq("id", editing.id);
     if (error) return setErr(error.message);
+    clearDraft(user.id, editing.code);
     router.replace("/profile");
   }
 
@@ -229,6 +282,12 @@ export default function AddAnimal() {
           <Avatar src={profile.photo_url} name={profile.name} size={28} />
           <span>{editing ? "Editing" : "Adding"} as <b>{profile.name}</b> · {profile.is_admin ? "Foster · Admin" : "Foster"}</span>
         </div>
+        {restored && (
+          <div className="notice" style={{ margin: "12px 0 0" }}>
+            <b>We kept what you wrote.</b> It isn&apos;t saved yet.{restored.video && " Please add the video again."}{" "}
+            <button type="button" className="link" onClick={startOver}>Start over</button>
+          </div>
+        )}
         {firstPet && !editing && <p className="hint">Once you post, people can see the email and phone on your profile when they tap Message.</p>}
 
         <div className="field">

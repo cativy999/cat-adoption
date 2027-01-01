@@ -1,18 +1,18 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
 import PetPhoto from "@/components/PetPhoto";
-import { Avatar, Icon, StatusChip } from "@/components/ui";
+import { Avatar, Icon, ProfileLoading, StatusChip } from "@/components/ui";
 import { useAuth, canAdd } from "@/lib/auth";
 import { authFetch } from "@/lib/authFetch";
 import { ageText } from "@/lib/pets";
-import { supabase, uploadPhoto } from "@/lib/supabase";
+import { isOffline, supabase, uploadPhoto } from "@/lib/supabase";
 
 export default function Profile() {
   const router = useRouter();
-  const { user, profile, loading, refresh } = useAuth();
+  const { user, profile, loading, failed, refresh } = useAuth();
   const [name, setName] = useState("");
   const [photo, setPhoto] = useState(null);
   const [contact, setContact] = useState({ email: "", phone: "", prefers: "email" });
@@ -21,6 +21,7 @@ export default function Profile() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState("");
+  const filled = useRef({}); // what the settings form already holds
   const [welcome, setWelcome] = useState(false);
   const [applied, setApplied] = useState(false);
 
@@ -29,14 +30,23 @@ export default function Profile() {
 
   useEffect(() => {
     if (!profile) return;
-    setName(profile.name || "");
-    setPhoto(profile.photo_url || null);
-    supabase.from("contacts").select("*").eq("user_id", profile.id).maybeSingle().then(({ data }) => data && setContact({ email: data.email || "", phone: data.phone || "", prefers: data.prefers || "email" }));
+    // The profile reloads whenever someone comes back to the tab. Fill the form only once, or it wipes what they typed.
+    if (filled.current.id !== profile.id) {
+      filled.current = { id: profile.id };
+      setName(profile.name || "");
+      setPhoto(profile.photo_url || null);
+    }
+    const form = filled.current;
+    if (!form.contact) supabase.from("contacts").select("*").eq("user_id", profile.id).maybeSingle().then(({ data }) => {
+      if (!data || form.contact) return;
+      form.contact = true;
+      setContact({ email: data.email || "", phone: data.phone || "", prefers: data.prefers || "email" });
+    });
     supabase.from("animals").select("*").eq("foster_id", profile.id).order("created_at", { ascending: false }).then(({ data }) => setAnimals(data || []));
     authFetch("/api/foster-application").then((r) => setApplied(Boolean(r.data?.application)));
   }, [profile]);
 
-  if (!profile) return <main><Header back="/" /><div className="empty">Loading…</div></main>;
+  if (!profile) return <main><Header back="/" /><ProfileLoading failed={failed} retry={refresh} /></main>;
 
   const foster = canAdd(profile);
   const roleText = [foster ? "Foster" : null, profile.is_admin ? "Admin" : null].filter(Boolean);
@@ -60,10 +70,17 @@ export default function Profile() {
   async function save(e) {
     e.preventDefault();
     setSaving(true); setErr(""); setSaved(false);
-    const a = await supabase.from("profiles").update({ name: name.trim() }).eq("id", user.id);
-    const b = await supabase.from("contacts").update({ email: contact.email.trim() || null, phone: contact.phone.trim() || null, prefers: contact.prefers }).eq("user_id", user.id);
+    const typed = { email: contact.email.trim() || null, phone: contact.phone.trim() || null, prefers: contact.prefers };
+    // If the saved details never loaded, don't erase them with the empty boxes.
+    const details = filled.current.contact ? typed : Object.fromEntries(Object.entries(typed).filter(([k, v]) => v && k !== "prefers"));
+    const [a, b] = await Promise.all([
+      supabase.from("profiles").update({ name: name.trim() }).eq("id", user.id).select("id"),
+      Object.keys(details).length ? supabase.from("contacts").update(details).eq("user_id", user.id).select("user_id") : { data: [true] },
+    ]);
     setSaving(false);
-    if (a.error || b.error) return setErr((a.error || b.error).message);
+    const error = a.error || b.error;
+    if (error) return setErr(isOffline(error) ? "Couldn't reach the site, so this isn't saved yet. Check your connection and tap Save again." : error.message);
+    if (!a.data.length || !b.data.length) return setErr("This isn't saved. Your login may have ended: log in again, then save.");
     setSaved(true);
     refresh();
   }
