@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import { tintFor } from "@/lib/pets";
+import { isNewPost, tintFor } from "@/lib/pets";
 
 export function Avatar({ src, name, size = 32, grey = false }) {
   const initial = (name || "?").trim().charAt(0).toUpperCase() || "?";
@@ -26,6 +26,11 @@ export function ProfileLoading({ failed, retry }) {
 export function StatusChip({ status }) {
   const label = status === "soon" ? "Available soon" : status === "adopted" ? "Adopted" : "Available";
   return <span className={"status " + (status || "available")}>{label}</span>;
+}
+
+// Shown on the listing card of a recently posted pet.
+export function NewTag({ a }) {
+  return isNewPost(a) ? <span className="new-tag">New</span> : null;
 }
 
 const P = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
