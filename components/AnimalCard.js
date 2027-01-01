@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { Avatar, StatusChip } from "./ui";
+import { Avatar, NewTag, StatusChip } from "./ui";
 import AdoptedCorner from "./AdoptedCorner";
 import PetPhoto from "./PetPhoto";
 import "./video.css";
@@ -42,6 +42,7 @@ export default function AnimalCard({ a, hideFoster = false }) {
           {a.video_url && <span className="clapper" role="img" aria-label="Has a video">{CLAPPER}</span>}
           {a.status === "soon" && <StatusChip status={a.status} />}
           {a.status === "adopted" && <AdoptedCorner />}
+          <NewTag a={a} />
           {(likeCount(a) > 0 || viewCount(a) > 0) && (
             <span className="counts">
               {likeCount(a) > 0 && <span aria-label={`${likeCount(a)} hearts`}>{SMALL_HEART(12)}{likeCount(a)}</span>}
