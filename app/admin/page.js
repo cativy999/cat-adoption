@@ -71,7 +71,7 @@ export default function Admin() {
                   {v.pages.length > 0 && (
                     <>
                       <h3>Top pages, last 7 days</h3>
-                      <ShortTable rows={v.pages} isNew={(p) => p.fresh > 0} row={(p) => <tr key={p.p}><td>{p.p}</td><td className="num"><Num n={p.n} fresh={p.fresh} /></td></tr>} />
+                      <ShortTable rows={v.pages} isNew={(p) => p.fresh > 0} row={(p) => <tr key={p.p}><td><PageLink path={p.p} /></td><td className="num"><Num n={p.n} fresh={p.fresh} /></td></tr>} />
                     </>
                   )}
                 </>
@@ -245,6 +245,11 @@ function Num({ n, fresh }) {
   const text = (n ?? 0).toLocaleString();
   if (!(fresh > 0)) return text;
   return <span className="adm-up">{text}<span className="adm-new" aria-label={`${fresh} new`}>+{fresh.toLocaleString()}</span></span>;
+}
+
+// Paths come from visitors' browsers, so only link the ones that stay on this site.
+function PageLink({ path }) {
+  return /^\/(?![/\\])/.test(path || "") ? <Link className="adm-page" href={path} prefetch={false}>{path}</Link> : path;
 }
 
 function NewTag() {
