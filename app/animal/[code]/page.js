@@ -318,7 +318,7 @@ export default function AnimalPage() {
           {isCreator && (a.status === "adopted" ? (
             <button className="btn ghost block adopt-btn" disabled={adopting} onClick={() => setAdopted(false)}>{adopting ? "Saving…" : "Not adopted? Mark as available"}</button>
           ) : (
-            <button className="btn pink block adopt-btn" disabled={adopting} onClick={() => setAdopted(true)}>{adopting ? "Saving…" : `🎉 Click here if ${a.name} got adopted`}</button>
+            <button className="btn pink block adopt-btn" disabled={adopting} onClick={() => setAdopted(true)}>{adopting ? "Saving…" : `🎉 Click here if the ${a.species === "dog" ? "dog" : "cat"} got adopted`}</button>
           ))}
           {profile?.is_admin && (
             <TransferPet a={a} onMoved={(p, n) => {

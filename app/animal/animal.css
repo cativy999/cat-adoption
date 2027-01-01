@@ -123,9 +123,11 @@
 .kit-line-text > img { flex: 0 1 148px; min-width: 0; width: 148px; height: auto; }
 .kit-line-text > span { flex: none; }
 .kit-line-text b { display: flex; align-items: center; gap: 2px; font-size: 16px; font-weight: 700; }
-.kit-line-items { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 14px; }
-.kit-line-items span { aspect-ratio: 1; display: flex; padding: 14%; border-radius: 12px; background: #fff; }
-.kit-line-items img { width: 100%; height: 100%; }
+/* The pictures have no size of their own, and Safari then lets them push the boxes past the card:
+   fixed shares for the boxes, and pictures placed inside without affecting them. */
+.kit-line-items { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.kit-line-items span { position: relative; aspect-ratio: 1; border-radius: 12px; background: #fff; }
+.kit-line-items img { position: absolute; top: 14%; left: 14%; width: 72%; height: 72%; }
 @media (hover: hover) {
   .kit-line:hover .kit-line-items span { animation: kit-hop .45s ease both; }
   .kit-line:hover .kit-line-items span:nth-child(2) { animation-delay: .06s; }
