@@ -7,25 +7,11 @@
 .vid-pill:focus-visible { outline: 2px solid #000; outline-offset: 3px; }
 .a-media .thumbs button { position: relative; }
 .play-dot { position: absolute; inset: 0; margin: auto; width: 26px; height: 26px; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; display: flex; align-items: center; justify-content: center; }
-/* On list cards, a pet with a video looks like a frame of film: a black strip with holes down
-   each side, and everything on the photo moves in to make room. To go back to the small play
-   icon alone, take "film" off the card in AnimalCard.js. */
-.pcard .play-dot { inset: 8px 8px auto auto; margin: 0; background: rgba(255,255,255,.94); color: #000; }
-.pcard .ph:has(.adopted-corner) .play-dot { inset: 8px auto auto 8px; } /* the photo dots use the other corner */
-.pcard .ph.film { --edge: 15px; }
-.pcard .ph.film::before, .pcard .ph.film::after { content: ""; position: absolute; z-index: 1; top: 0; bottom: 0; width: var(--edge); pointer-events: none; background: repeating-linear-gradient(#fff 0 9px, transparent 9px 18px) center 5px / 7px 100% no-repeat #111; }
-.pcard .ph.film::before { left: 0; }
-.pcard .ph.film::after { right: 0; }
-.pcard .ph.film .adopted-corner { z-index: 2; }
-.pcard .ph.film .play-dot { width: 30px; height: 30px; right: calc(var(--edge) + 8px); background: #111; color: #fff; }
-.pcard .ph.film .play-dot svg { width: 17px; height: 17px; }
-.pcard .ph.film:has(.adopted-corner) .play-dot { left: calc(var(--edge) + 8px); right: auto; }
-/* narrow phone cards: "Available soon" needs the whole top row */
-@media (max-width: 899px) { .pcard .ph.film:has(.status) .play-dot { top: 40px; } }
-.pcard .ph.film .status, .pcard .ph.film .counts { left: calc(var(--edge) + 7px); }
-.pcard .ph.film .ph-dots { right: calc(var(--edge) + 7px); }
-.pcard .ph.film .ph-arrow.prev { left: calc(var(--edge) + 6px); }
-.pcard .ph.film .ph-arrow.next { right: calc(var(--edge) + 6px); }
+/* On list cards: a clapperboard sticker in the corner */
+.pcard .clapper { position: absolute; right: 5px; top: 5px; width: 48px; transform: rotate(8deg); filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); pointer-events: none; }
+.pcard .clapper svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pcard .ph:has(.adopted-corner) .clapper { left: 5px; right: auto; transform: rotate(-8deg); } /* the photo dots use the other corner */
+@media (max-width: 389px) { .pcard .ph:has(.status) .clapper { top: 34px; } } /* smallest phones: "Available soon" needs the top row */
 
 /* Video on the Add / Edit form */
 .vrow { display: flex; gap: 14px; align-items: center; }
